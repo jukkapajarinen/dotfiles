@@ -279,6 +279,10 @@ function isMoveGrab(op) {
     return (op & ~(GRAB_KEYBOARD | GRAB_UNCONSTRAINED)) === Meta.GrabOp.MOVING;
 }
 
+function isButtonHeld() {
+    return Boolean(global.get_pointer()[2] & Clutter.ModifierType.BUTTON1_MASK);
+}
+
 // A menu under a top bar button, joined to the top bar's own menus.
 function createPanelMenu(button) {
     const menu = new PopupMenu.PopupMenu(button, 0.5, St.Side.TOP);
@@ -312,6 +316,7 @@ class Tiler {
         this._workspaces = new Map(); // workspace -> state, see _start
         this._queued = new Set();
         this._idleId = 0;
+        this._heldId = 0;
         this._grabbing = false;
 
         global.display.connectObject(
@@ -376,6 +381,8 @@ class Tiler {
         this._endResize();
         if (this._idleId)
             GLib.source_remove(this._idleId);
+        if (this._heldId)
+            GLib.source_remove(this._heldId);
         for (const workspace of [...this._workspaces.keys()])
             this._stop(workspace);
     }
@@ -432,6 +439,8 @@ class Tiler {
         if (index < 0)
             return;
 
+        if (this._tornOut === window)
+            this._tornOut = null;
         windows.splice(index, 1);
         rects.delete(window);
         window.disconnectObject(this);
@@ -443,6 +452,11 @@ class Tiler {
     // Windows that open maximized, e.g. restoring their last state, are tiled
     // too; only maximizing one later takes it out of the tiles.
     _watchNewWindow(window) {
+        // Opened by an app with the button down: a tab being dragged out.
+        if (isButtonHeld() && this._workspaces.get(window.get_workspace())?.windows
+            .some(other => other !== window && other.get_pid() === window.get_pid()))
+            this._tornOut = window;
+
         const actor = window.get_compositor_private();
         const id = actor?.connect('first-frame', () => {
             actor.disconnect(id);
@@ -482,6 +496,7 @@ class Tiler {
 
     _onGrabBegin(window, op) {
         this._grabbing = true;
+        this._tornOut = null;
         // In case an earlier grab never said it ended.
         this._hideDropTint();
         this._endResize();
@@ -518,11 +533,27 @@ class Tiler {
         this._dropTint = this._dragged = null;
     }
 
-    // The tiled window whose tile is under the pointer, other than the dragged one.
+    // The tiled window whose tile is under the pointer, other than the dragged
+    // one. The gap around a tile counts too, so a window can be dropped at the
+    // very edge of the screen.
     _dropTarget(state, window) {
         const [x, y] = global.get_pointer();
-        return [...state.rects].find(([other, rect]) => other !== window &&
-            x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height)?.[0];
+        const gap = config.tileGap;
+        const target = [...state.rects].find(([, rect]) =>
+            x >= rect.x - gap && x < rect.x + rect.width + gap &&
+            y >= rect.y - gap && y < rect.y + rect.height + gap)?.[0];
+        return target === window ? undefined : target;
+    }
+
+    // Swap the window with the one whose tile it is dropped on.
+    _drop(state, window) {
+        const target = this._dropTarget(state, window);
+        if (!target)
+            return;
+
+        const {windows} = state;
+        const from = windows.indexOf(window), to = windows.indexOf(target);
+        [windows[from], windows[to]] = [target, window];
     }
 
     // Follow a tiled window being resized, moving its neighbours along.
@@ -598,14 +629,8 @@ class Tiler {
             return;
         }
 
-        if (isMoveGrab(op)) {
-            const target = this._dropTarget(state, window);
-            if (target) {
-                const {windows} = state;
-                const from = windows.indexOf(window), to = windows.indexOf(target);
-                [windows[from], windows[to]] = [target, window];
-            }
-        }
+        if (isMoveGrab(op))
+            this._drop(state, window);
         // Anything dragged snaps back into its tile, and a resized window
         // into its resized one.
         this._queue(workspace);
@@ -621,18 +646,43 @@ class Tiler {
         this._idleId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             this._idleId = 0;
             // Don't pull windows about mid-drag; the drag's end tiles again.
-            if (this._grabbing)
+            if (this._grabbing) {
+                // A dragged window without a tile yet gets one to be dropped in.
+                const state = this._workspaces.get(this._dragged?.get_workspace());
+                if (state && !state.rects.has(this._dragged))
+                    this._plan(state, this._dragged.get_workspace());
                 return GLib.SOURCE_REMOVE;
+            }
+            // A browser tab dragged out of its window opens a new one, whose
+            // grab only begins once it shows. Resizing the old window before
+            // that can leave it overlapping the new one after a quick drop, so
+            // only plan the tiles until the button is released.
+            if (isButtonHeld()) {
+                this._queued.forEach(queued => this._plan(this._workspaces.get(queued), queued));
+                this._heldId ||= GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
+                    this._heldId = 0;
+                    this._queue(null);
+                    return GLib.SOURCE_REMOVE;
+                });
+                return GLib.SOURCE_REMOVE;
+            }
+            // A quick drop can end before the grab begins, so do its part here.
+            const tornOut = this._tornOut;
+            this._tornOut = null;
+            const state = this._workspaces.get(tornOut?.get_workspace());
+            if (state?.windows.includes(tornOut)) {
+                this._plan(state, tornOut.get_workspace());
+                this._drop(state, tornOut);
+            }
             this._queued.forEach(queued => this._layout(queued));
             this._queued.clear();
             return GLib.SOURCE_REMOVE;
         });
     }
 
-    // Minimized, fullscreen and fully maximized windows stay out of the tiles.
-    // A window being resized is left where it is.
-    _layout(workspace, resizing = null) {
-        const state = this._workspaces.get(workspace);
+    // Work out the workspace's tiles, without moving any windows. Minimized,
+    // fullscreen and fully maximized windows stay out of the tiles.
+    _plan(state, workspace) {
         if (!state)
             return;
 
@@ -651,16 +701,25 @@ class Tiler {
             const area = {x: x + gap, y: y + gap, width: width - 2 * gap, height: height - 2 * gap};
             const {rects, splits} = splitArea(area, monitorWindows.length, state.ratios.get(monitor) ?? []);
             state.tiles.set(monitor, {area, windows: monitorWindows, splits});
-            rects.forEach((rect, i) => {
-                const window = monitorWindows[i];
-                state.rects.set(window, rect);
-                if (window === resizing)
-                    return;
-                // Half-screen edge tiling counts as maximized vertically.
-                if (window.maximized_horizontally || window.maximized_vertically)
-                    window.unmaximize();
-                window.move_resize_frame(true, rect.x, rect.y, rect.width, rect.height);
-            });
+            rects.forEach((rect, i) => state.rects.set(monitorWindows[i], rect));
+        }
+    }
+
+    // Move the windows into their tiles. A window being resized is left where
+    // it is.
+    _layout(workspace, resizing = null) {
+        const state = this._workspaces.get(workspace);
+        if (!state)
+            return;
+
+        this._plan(state, workspace);
+        for (const [window, rect] of [...state.rects]) {
+            if (window === resizing)
+                continue;
+            // Half-screen edge tiling counts as maximized vertically.
+            if (window.maximized_horizontally || window.maximized_vertically)
+                window.unmaximize();
+            window.move_resize_frame(true, rect.x, rect.y, rect.width, rect.height);
         }
     }
 }
