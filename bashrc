@@ -11,7 +11,6 @@ export MANPAGER="less";
 export GREP_COLOR=always;
 export CLICOLOR_FORCE=true;
 export NVM_DIR="$HOME/.nvm";
-export GEM_HOME="$HOME/.gem/";
 export PATH="$PATH:/usr/local/sbin";
 export PATH="$PATH:/usr/local/bin";
 export PATH="$PATH:/usr/bin";
@@ -31,11 +30,9 @@ alias diff='diff --color=auto';
 alias dmesg='dmesg --color=auto';
 alias ip='ip --color=auto';
 alias ls='ls --color=auto';
+alias ll='ls -la';
 alias mv='mv -i';
 alias open='xdg-open';
-
-which exa &> /dev/null && alias ls='exa';
-which exa &> /dev/null && alias ll='exa -la';
 which batcat &> /dev/null && alias bat='batcat';
 which batcat &> /dev/null && alias cat='bat -p';
 which git &> /dev/null && alias gl='git log --name-status --graph';
@@ -43,8 +40,6 @@ which git &> /dev/null && alias gitIgnore='git update-index --assume-unchanged';
 which git &> /dev/null && alias gitUnignore='git update-index --no-assume-unchanged';
 which git &> /dev/null && alias gitIgnored='git ls-files -v | grep "^[[:lower:]]"';
 which git &> /dev/null && alias gitYesterday='git log --since=yesterday.midnight --pretty=format:"- %s" --reverse';
-which kubectl &> /dev/null &&alias k='kubectl';
-
 alias backup='sudo bash -c "cd / && mkdir -p backups && tar -cvpzf backups/backup_$(date +"%Y-%m-%d_%H-%M").tar.gz --exclude=/backups/*.tar.gz --one-file-system /"';
 alias vscodeExport='code --list-extensions > ~/.config/Code/User/extensions.txt';
 alias vscodeImport='cat ~/.config/Code/User/extensions.txt | xargs -L 1 code --install-extension';
@@ -77,17 +72,15 @@ if [[ $- == *i* ]]; then
     bind -x '"\C-@": _tldr_widget';   # native terminals (kitty, etc.) send raw NUL for Ctrl+Space
 fi
 
-
 # ##############################################################################
 # Bash sources and launches
 # ##############################################################################
 source "/usr/share/bash-completion/bash_completion" &> /dev/null;
-source "/usr/local/etc/profile.d/bash_completion.sh" &> /dev/null;
 source "$NVM_DIR/nvm.sh" &> /dev/null;
+source "$HOME/google-cloud-sdk/path.bash.inc" &> /dev/null;
+source "$HOME/google-cloud-sdk/completion.bash.inc" &> /dev/null;
+
+# ##############################################################################
+# Bash Prompt
+# ##############################################################################
 eval "$(starship init bash)";
-
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/home/jukka/google-cloud-sdk/path.bash.inc' ]; then . '/home/jukka/google-cloud-sdk/path.bash.inc'; fi
-
-# The next line enables shell command completion for gcloud.
-if [ -f '/home/jukka/google-cloud-sdk/completion.bash.inc' ]; then . '/home/jukka/google-cloud-sdk/completion.bash.inc'; fi
