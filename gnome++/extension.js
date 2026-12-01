@@ -139,7 +139,7 @@ function formatClock() {
 // switches to that workspace; clicking the current one opens the overview,
 // double-clicking a number switches that workspace between tiling mode and
 // default mode, as does its right-click menu. Numbers
-// of other workspaces that have windows are blue. Numbers of workspaces in
+// of other workspaces that have windows are white, of empty ones dimmed. Numbers of workspaces in
 // tiling mode get a dotted border, and their dots in the
 // popup shown when switching workspaces with the keyboard become squares.
 function createWorkspaceButtons() {
@@ -250,7 +250,7 @@ function createWorkspaceButtons() {
         const workspace = manager.get_workspace_by_index(i);
         button.checked = i === manager.get_active_workspace_index();
         button.child.last_child.visible = tiler.isTiling(workspace);
-        // Other workspaces that have windows get a blue number.
+        // Other workspaces that have windows get a white number.
         const occupied = global.display.get_tab_list(Meta.TabList.NORMAL, workspace)
             .some(window => !window.is_on_all_workspaces());
         if (occupied && !button.checked)
@@ -299,6 +299,137 @@ function createPanelMenu(button) {
 // the extension so the modes survive it being disabled and re-enabled, which
 // the shell does around the lock screen.
 const tiledWorkspaces = new Map();
+
+// Called when a workspace switches between tiling mode and default mode.
+const tilingListeners = new Set();
+
+const BORDERED_TYPES = Meta ? [
+    Meta.WindowType.NORMAL, Meta.WindowType.DIALOG,
+    Meta.WindowType.MODAL_DIALOG, Meta.WindowType.UTILITY,
+] : [];
+
+// VS Code draws its own corners: all four rounded, less than other apps'.
+const SMALL_CORNER_CLASSES = ['com.microsoft.VSCode', 'code', 'Code'];
+
+// Chrome's windows and web apps, with a Chrome theme rather than the GTK one,
+// round their top corners a little less than other apps.
+const CHROME_CLASS = /^(google-)?chrome(-|$)/i;
+
+// Whether a window's bottom corners are rounded like its top ones. Only
+// libadwaita does that; other apps and the shell's X11 frames leave them square.
+// An app whose libraries can't be read, e.g. a confined one, counts as square.
+function hasRoundBottom(window) {
+    try {
+        const [, maps] = GLib.file_get_contents(`/proc/${window.get_pid()}/maps`);
+        return new TextDecoder().decode(maps).includes('/libadwaita-1.so');
+    } catch {
+        return false;
+    }
+}
+
+// A thin, faint blue border around the windows of workspaces in default mode, to tell
+// overlapping windows apart. It is a child of the window's actor, so it moves,
+// stacks and animates with it. It is destroyed rather than hidden when not
+// needed, as an extra child would keep a fullscreen window from being shown
+// directly, without compositing.
+function setupWindowBorders() {
+    const tracker = {};
+    const borders = new Map(); // window -> its border, or null when it has none
+
+    const update = window => {
+        const actor = window.get_compositor_private();
+        const wanted = actor && BORDERED_TYPES.includes(window.get_window_type()) &&
+            !tiledWorkspaces.has(window.get_workspace()) && !window.is_fullscreen() &&
+            !(window.maximized_horizontally && window.maximized_vertically);
+        let border = borders.get(window);
+        if (!wanted) {
+            border?.destroy();
+            return;
+        }
+
+        if (!border) {
+            border = new St.Widget({style_class: 'gnomeplusplus-window-border', reactive: false});
+            if (SMALL_CORNER_CLASSES.includes(window.get_wm_class()))
+                border.add_style_class_name('gnomeplusplus-small-corners');
+            else if (CHROME_CLASS.test(window.get_wm_class() ?? ''))
+                border.add_style_class_name('gnomeplusplus-chrome');
+            else if (hasRoundBottom(window))
+                border.add_style_class_name('gnomeplusplus-round-bottom');
+            border.connect('destroy', () => {
+                if (borders.has(window))
+                    borders.set(window, null);
+            });
+            actor.add_child(border);
+            borders.set(window, border);
+        }
+        // Snapped to a side of the screen, windows have square corners.
+        if (window.maximized_vertically)
+            border.add_style_class_name('gnomeplusplus-snapped');
+        else
+            border.remove_style_class_name('gnomeplusplus-snapped');
+
+        // Just outside the frame. The actor also covers the app's own shadow.
+        const frame = window.get_frame_rect();
+        const buffer = window.get_buffer_rect();
+        const width = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        border.set_position(frame.x - buffer.x - width, frame.y - buffer.y - width);
+        border.set_size(frame.width + 2 * width, frame.height + 2 * width);
+    };
+    const updateAll = () => [...borders.keys()].forEach(update);
+
+    const watch = window => {
+        if (borders.has(window))
+            return;
+        borders.set(window, null);
+        const changed = () => update(window);
+        window.connectObject(
+            'size-changed', changed,
+            'workspace-changed', changed,
+            'notify::fullscreen', changed,
+            'notify::maximized-horizontally', changed,
+            'notify::maximized-vertically', changed,
+            'notify::window-type', changed,
+            // The border stays for the closing animation and goes with the actor.
+            'unmanaging', () => {
+                window.disconnectObject(tracker);
+                borders.delete(window);
+            },
+            tracker);
+        update(window);
+    };
+
+    // A new window only has its size once it has drawn.
+    const pending = new Map(); // actor -> handler ids
+    const forget = actor => {
+        pending.get(actor)?.forEach(id => actor.disconnect(id));
+        pending.delete(actor);
+    };
+    global.display.connectObject('window-created', (_display, window) => {
+        const actor = window.get_compositor_private();
+        if (!actor)
+            return;
+        pending.set(actor, [
+            actor.connect('first-frame', () => {
+                forget(actor);
+                watch(window);
+            }),
+            actor.connect('destroy', () => forget(actor)),
+        ]);
+    }, tracker);
+    global.get_window_actors().forEach(actor => watch(actor.meta_window));
+    tilingListeners.add(updateAll);
+
+    return () => {
+        tilingListeners.delete(updateAll);
+        global.display.disconnectObject(tracker);
+        [...pending.keys()].forEach(forget);
+        for (const [window, border] of [...borders]) {
+            window.disconnectObject(tracker);
+            border?.destroy();
+        }
+        borders.clear();
+    };
+}
 
 // bspwm-style tiling mode, switched on per workspace. Its windows are tiled one
 // monitor at a time: the first window in the list takes half of the screen,
@@ -372,6 +503,7 @@ class Tiler {
             }
         }
         this._onChange();
+        tilingListeners.forEach(listener => listener());
     }
 
     destroy() {
@@ -861,7 +993,7 @@ function addTooltip(button, getText, menu = null) {
     };
 }
 
-// A dotted white border around a workspace number, drawn by hand as the shell's
+// A dotted border around a workspace number, in its text colour, drawn by hand as the shell's
 // CSS only has solid borders.
 function createDottedBorder() {
     const border = new St.DrawingArea({x_expand: true, y_expand: true, visible: false});
@@ -882,7 +1014,7 @@ function createDottedBorder() {
         cr.closePath();
         // Near zero-length dashes with round caps draw as dots. Cairo in GJS
         // refuses a dash of exactly zero.
-        cr.setSourceRGBA(1, 1, 1, 1);
+        cr.setSourceColor(area.get_theme_node().get_foreground_color());
         cr.setLineWidth(line);
         cr.setLineCap(Cairo.LineCap.ROUND);
         cr.setDash([0.01, 4 * scaleFactor], 0);
@@ -1958,7 +2090,7 @@ function wallpaperSettings(dir) {
     // the link to find images/ in the repo root.
     const info = dir.query_info('standard::is-symlink,standard::symlink-target', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
     const extensionDir = info.get_is_symlink() ? dir.get_parent().resolve_relative_path(info.get_symlink_target()) : dir;
-    const wallpaper = extensionDir.resolve_relative_path('../images/Wallpaper.png');
+    const wallpaper = extensionDir.resolve_relative_path('../images/Wallpaper.svg');
     if (!wallpaper.query_exists(null)) {
         console.warn(`${UUID}: wallpaper not found at ${wallpaper.get_path()}`);
         return [];
@@ -2007,6 +2139,9 @@ export default class GnomePlusPlusExtension extends (Extension ?? Object) {
                 activities.show();
             });
         }
+
+        if (config.windowBorders)
+            undo.push(setupWindowBorders());
 
         const apps = createAppButtons();
         Main.panel._leftBox.insert_child_at_index(apps, 1);

@@ -1,6 +1,6 @@
-/* i3-style workspace buttons: slightly rounded boxes coloured with the system
-   accent (Yaru blue) and Yaru's bold white top bar text. Hover and press use
-   the same white overlays as Yaru's own top bar buttons. */
+/* i3-style workspace buttons: slightly rounded boxes with bold text, dimmed
+   on empty workspaces. The current one is white with text in the top bar's
+   colour. Hover and press use the same white overlays as Yaru's own top bar buttons. */
 .gnomeplusplus-workspaces {
     spacing: 2px;
     padding: 0 4px;
@@ -14,7 +14,7 @@
     border-radius: 4px;
     background-color: rgba(255, 255, 255, 0.06);
     box-shadow: inset 0 0 0 100px transparent;
-    color: white;
+    color: rgba(255, 255, 255, 0.5);
     font-weight: bold;
 }
 
@@ -27,13 +27,13 @@
 }
 
 .gnomeplusplus-workspace:checked {
-    background-color: -st-accent-color;
+    background-color: #ffffff;
+    color: #151330;
 }
 
-/* A workspace other than the current one that has windows: the accent blue,
-   lightened to read on the dark box. */
+/* A workspace other than the current one that has windows. */
 .gnomeplusplus-workspace.gnomeplusplus-occupied {
-    color: st-mix(-st-accent-color, white, 65%);
+    color: #ffffff;
 }
 
 /* App grid button and launchers right of the workspaces, same boxes without
@@ -83,11 +83,18 @@
     margin-left: 1px;
 }
 
-/* Top bar and its menus: dark but see-through, so the blur behind shows.
+/* Top bar: VS Code's sidebar background and kitty's foreground colour, opaque.
    Yaru forces a solid top bar colour with !important, so this needs it too. */
 #panel,
 #panel:overview {
-    background-color: rgba(19, 19, 19, 0.8) !important;
+    background-color: #151330 !important;
+}
+
+#panel .panel-button,
+#panel .panel-button.clock-display,
+#panel:overview .panel-button,
+#panel:overview .panel-button.clock-display {
+    color: #ffffff;
 }
 
 /* Blurred popups: dark grey, see-through so the blur shows. Top bar menus
@@ -235,6 +242,29 @@
     background-color: st-transparentize(-st-accent-color, 0.7);
     border: 2px solid -st-accent-color;
     border-radius: 12px;
+}
+
+/* Around windows in default mode: kitty's blue (color4), faint. */
+.gnomeplusplus-window-border {
+    border: 1px solid rgba(0, 160, 228, 0.35);
+    /* The apps' 15px corners plus the border's own width. */
+    border-radius: 16px 16px 0 0;
+}
+
+.gnomeplusplus-window-border.gnomeplusplus-round-bottom {
+    border-radius: 16px;
+}
+
+.gnomeplusplus-window-border.gnomeplusplus-chrome {
+    border-radius: 13px 13px 0 0;
+}
+
+.gnomeplusplus-window-border.gnomeplusplus-small-corners {
+    border-radius: 7px;
+}
+
+.gnomeplusplus-window-border.gnomeplusplus-snapped {
+    border-radius: 0;
 }
 
 /* Top bar stopwatches: digits of equal width so the time doesn't jiggle. An

@@ -69,7 +69,7 @@ sudo $ln "$scriptDir/kbd/fi_mac_with_euro" "/usr/share/X11/xkb/symbols/fi";
 # Linux set the desktop wallpaper (the Gnome extension sets the same keys)
 if ask "Set desktop wallpaper?"; then
   echo -e "$arrow Set desktop wallpaper.";
-  wallpaper="file://${scriptDir// /%20}/images/Wallpaper.png";
+  wallpaper="file://${scriptDir// /%20}/images/Wallpaper.svg";
   gsettings set org.gnome.desktop.background picture-uri "$wallpaper";
   gsettings set org.gnome.desktop.background picture-uri-dark "$wallpaper";
   gsettings set org.gnome.desktop.background picture-options "zoom";

@@ -97,7 +97,7 @@ if (Ask "Set desktop wallpaper?") {
 public static extern int SystemParametersInfo(int uAction, int uParam, string lpvParam, int fuWinIni);
 "@;
   # SPI_SETDESKWALLPAPER, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE
-  [Win32.Wallpaper]::SystemParametersInfo(0x0014, 0, "$scriptDir\images\Wallpaper.png", 0x03) | Out-Null;
+  [Win32.Wallpaper]::SystemParametersInfo(0x0014, 0, "$scriptDir\images\renders\Wallpaper.png", 0x03) | Out-Null;
 }
 
 # Windows install VS Code extensions

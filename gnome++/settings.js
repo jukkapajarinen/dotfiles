@@ -3,6 +3,8 @@
 export default {
     // Numbered workspace buttons with tiling mode, in place of Activities.
     workspaceButtons: true,
+    // A thin, faint blue border around windows on workspaces in default mode.
+    windowBorders: true,
     // A button at the right of the top bar that minimizes the workspace's windows.
     showDesktopButton: true,
     // A stopwatch right of the clock in the middle of the top bar.
