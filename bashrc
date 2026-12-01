@@ -86,3 +86,9 @@ source "/usr/local/etc/profile.d/bash_completion.sh" &> /dev/null;
 source "$NVM_DIR/nvm.sh" &> /dev/null;
 eval "$(starship init bash)";
 . "/home/jukka/.deno/env"
+
+# The next line updates PATH for the Google Cloud SDK.
+if [ -f '/home/jukka/google-cloud-sdk/path.bash.inc' ]; then . '/home/jukka/google-cloud-sdk/path.bash.inc'; fi
+
+# The next line enables shell command completion for gcloud.
+if [ -f '/home/jukka/google-cloud-sdk/completion.bash.inc' ]; then . '/home/jukka/google-cloud-sdk/completion.bash.inc'; fi

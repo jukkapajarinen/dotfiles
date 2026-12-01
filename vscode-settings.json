@@ -20,6 +20,7 @@
   "editor.accessibilitySupport": "off",
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.detectIndentation": false,
+  "editor.fontFamily": "'Mona Sans Mono', 'JetBrainsMono Nerd Font Mono', monospace",
   "editor.formatOnPaste": false,
   "editor.insertSpaces": true,
   "editor.multiCursorModifier": "ctrlCmd",
@@ -57,6 +58,7 @@
   "terminal.external.osxExec": "Kitty.app",
   "terminal.integrated.defaultProfile.linux": "bash",
   "terminal.integrated.defaultProfile.osx": "bash",
+  "terminal.integrated.fontFamily": "'Mona Sans Mono', 'JetBrainsMono Nerd Font Mono', monospace",
   "twig-language-2.indentStyle": "space",
   "twig-language-2.tabSize": 2,
   "editor.tokenColorCustomizations": {
