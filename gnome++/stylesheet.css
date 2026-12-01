@@ -83,11 +83,17 @@
     margin-left: 1px;
 }
 
-/* Top bar: VS Code's sidebar background and kitty's foreground colour, opaque.
+/* Top bar: kitty's background and foreground colours, opaque.
    Yaru forces a solid top bar colour with !important, so this needs it too. */
 #panel,
 #panel:overview {
-    background-color: #151330 !important;
+    background-color: #0e0c29 !important;
+}
+
+/* A line along the bottom of the top bar, in the window borders' blue. */
+#panel,
+#panel:overview {
+    border-bottom: 1px solid rgba(0, 160, 228, 0.35);
 }
 
 #panel .panel-button,
