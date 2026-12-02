@@ -11,8 +11,8 @@ export default {
     stopwatch: true,
     // Blur the wallpaper behind the top bar, overview, menus and dialogs.
     blur: true,
-    // Double-clicking empty top bar space throws confetti.
-    confetti: true,
+    // Double-clicking empty top bar space sets off fireworks.
+    fireworks: true,
     // Clicking the top-left corner of the screen toggles the app grid.
     edgeClick: true,
     // Tooltips under the top bar's buttons.
@@ -36,9 +36,10 @@ export default {
     folderShade: 77,
     folderShadeLighter: 25,
 
-    confettiPieces: 300,
-    confettiDuration: 3000, // ms
-    confettiColors: [
+    fireworkBursts: 4,
+    fireworkSparks: 70, // per burst
+    fireworksDuration: 3000, // ms
+    fireworkColors: [
         [249, 65, 68], [248, 150, 30], [249, 199, 79], [144, 190, 109],
         [67, 170, 139], [53, 132, 228], [155, 89, 182], [255, 255, 255],
     ],

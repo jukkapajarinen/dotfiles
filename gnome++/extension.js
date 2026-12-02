@@ -1862,80 +1862,147 @@ function sortAppGrid() {
     };
 }
 
-// Double-clicking empty top bar space throws confetti over all screens for
-// a while, with celebration.wav. Returns a function that undoes it.
-function setupConfetti(dir) {
-    const sound = dir.get_child('celebration.wav');
-    let confetti = null;
+// Double-clicking empty top bar space sets off a few fireworks around the
+// middle of the primary screen, each with the bang of assets/firework.wav, while
+// assets/celebration.wav plays over them. Returns a function that undoes it.
+function setupFireworks(dir) {
+    const sound = dir.get_child('assets/firework.wav');
+    const music = dir.get_child('assets/celebration.wav');
+    let fireworks = null;
     let timeoutId = 0;
+    let bangIds = [];
+
+    const bang = () => global.display.get_sound_player().play_from_file(sound, 'Firework', null);
 
     const stop = () => {
         if (timeoutId)
             GLib.source_remove(timeoutId);
         timeoutId = 0;
-        if (confetti) {
-            confetti.destroy();
-            confetti = null;
+        bangIds.forEach(id => GLib.source_remove(id));
+        bangIds = [];
+        if (fireworks) {
+            fireworks.destroy();
+            fireworks = null;
             global.compositor.enable_unredirect();
         }
     };
 
+    const dot = (size, [red, green, blue]) => new St.Widget({
+        width: size,
+        height: size,
+        // St keeps the radius to half the size, which makes a circle.
+        style: `background-color: rgb(${red}, ${green}, ${blue}); border-radius: 999px;`,
+        pivot_point: new Graphene.Point({x: 0.5, y: 0.5}),
+    });
+
+    const burst = (cx, cy, radius, delay, life, scaleFactor) => {
+        const {fireworkColors: colors, fireworkSparks: sparks} = config;
+        const pick = () => colors[Math.floor(Math.random() * colors.length)];
+        const [main, accent] = [pick(), pick()];
+
+        // Hidden until its turn, so its sparks don't sit at the center.
+        const group = new Clutter.Actor({opacity: 0});
+        fireworks.add_child(group);
+        group.ease({opacity: 255, delay, duration: 1});
+
+        // Its bang, as it goes off.
+        if (delay) {
+            const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.round(delay), () => {
+                bangIds = bangIds.filter(other => other !== id);
+                bang();
+                return GLib.SOURCE_REMOVE;
+            });
+            bangIds.push(id);
+        } else {
+            bang();
+        }
+
+        // A flash where it goes off.
+        const flashSize = 24 * scaleFactor;
+        const flash = dot(flashSize, [255, 255, 255]);
+        flash.set_position(cx - flashSize / 2, cy - flashSize / 2);
+        group.add_child(flash);
+        flash.ease({
+            scale_x: 3,
+            scale_y: 3,
+            opacity: 0,
+            delay,
+            duration: 350,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+
+        for (let i = 0; i < sparks; i++) {
+            const size = (3 + Math.random() * 3) * scaleFactor;
+            const angle = (i + Math.random() * 0.5) / sparks * 2 * Math.PI;
+            // Most sparks make the shell, the rest fill it in.
+            const reach = radius * (i % 3 ? 0.85 + Math.random() * 0.15 : 0.3 + Math.random() * 0.5);
+
+            // The carrier flies out from the center and slows down, the
+            // spark inside it falls and fades. Two actors, since one
+            // property can't take two easings at once. Translation rather
+            // than x/y: changing the position re-lays out the whole layer
+            // every frame, translation only changes how it's drawn.
+            const carrier = new Clutter.Actor({x: cx - size / 2, y: cy - size / 2});
+            const spark = dot(size, i % 4 ? main : accent);
+            carrier.add_child(spark);
+            group.add_child(carrier);
+
+            const duration = life * (0.75 + Math.random() * 0.25);
+            carrier.ease({
+                translation_x: Math.cos(angle) * reach,
+                translation_y: Math.sin(angle) * reach,
+                delay,
+                duration,
+                mode: Clutter.AnimationMode.EASE_OUT_EXPO,
+            });
+            spark.ease({
+                translation_y: radius * 0.4,
+                delay,
+                duration,
+                mode: Clutter.AnimationMode.EASE_IN_QUAD,
+            });
+            spark.ease({
+                opacity: 0,
+                scale_x: 0.3,
+                scale_y: 0.3,
+                delay,
+                duration,
+                mode: Clutter.AnimationMode.EASE_IN_CUBIC,
+            });
+        }
+    };
+
     const celebrate = () => {
-        if (confetti)
+        if (fireworks)
             return;
 
         const {width, height} = global.stage;
+        const monitor = Main.layoutManager.primaryMonitor;
         const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
-        confetti = new Clutter.Actor({width, height});
+        fireworks = new Clutter.Actor({width, height});
         // A fullscreen window skips the compositor and goes straight to the
         // screen, which leaves no shell drawing on top of it. Composite while
-        // the confetti falls so it shows over e.g. fullscreen Chrome.
+        // the fireworks go off so they show over e.g. fullscreen Chrome.
         global.compositor.disable_unredirect();
-        Main.layoutManager.uiGroup.add_child(confetti);
-        global.display.get_sound_player().play_from_file(sound, 'Confetti', null);
+        Main.layoutManager.uiGroup.add_child(fireworks);
+        global.display.get_sound_player().play_from_file(music, 'Celebration', null);
 
-        for (let i = 0; i < config.confettiPieces; i++) {
-            const [red, green, blue] = config.confettiColors[Math.floor(Math.random() * config.confettiColors.length)];
-            const size = (6 + Math.random() * 6) * scaleFactor;
-            const x = Math.random() * width;
-            const piece = new Clutter.Actor({
-                x,
-                y: -size * 2 - Math.random() * height * 0.2,
-                width: size,
-                height: size * 2.5,
-                pivot_point: new Graphene.Point({x: 0.5, y: 0.5}),
-                rotation_angle_z: Math.random() * 360,
-                background_color: new Cogl.Color({red, green, blue, alpha: 255}),
-            });
-            confetti.add_child(piece);
-
-            // Staggered start, and every piece is off screen when time is up.
-            // Move with translation rather than x/y: changing the position
-            // re-lays out the whole confetti layer every frame, translation
-            // only changes how the piece is drawn.
-            const delay = Math.random() * config.confettiDuration / 3;
-            piece.ease({
-                translation_x: (Math.random() - 0.5) * 300 * scaleFactor,
-                translation_y: height + size * 2 - piece.y,
-                rotation_angle_z: piece.rotation_angle_z + (Math.random() - 0.5) * 1080,
-                delay,
-                duration: config.confettiDuration - delay,
-                mode: Clutter.AnimationMode.EASE_IN_QUAD,
-            });
-            // Tumble by squashing the height back and forth, a flat stand-in
-            // for spinning around the x axis: 3D rotation gives the pieces
-            // depth, and they break into white blocks over fullscreen windows.
-            piece.ease({
-                scale_y: -1,
-                delay,
-                duration: 150 + Math.random() * 350,
-                mode: Clutter.AnimationMode.EASE_IN_OUT_SINE,
-                repeatCount: -1,
-                autoReverse: true,
-            });
+        // Each burst lasts about half the show, and they go off one after
+        // another over the rest, the first at once.
+        const {fireworkBursts: bursts, fireworksDuration: total} = config;
+        const life = total / 2;
+        const short = Math.min(monitor.width, monitor.height);
+        for (let b = 0; b < bursts; b++) {
+            const step = (total - life) / Math.max(1, bursts - 1);
+            const delay = b ? step * (b - 0.3 + Math.random() * 0.3) : 0;
+            burst(
+                monitor.x + monitor.width * (0.5 + (Math.random() - 0.5) * 0.3),
+                monitor.y + monitor.height * (0.45 + (Math.random() - 0.5) * 0.25),
+                short * (0.15 + Math.random() * 0.1),
+                delay, life, scaleFactor);
         }
 
-        timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, config.confettiDuration, () => {
+        timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, total, () => {
             timeoutId = 0;
             stop();
             return GLib.SOURCE_REMOVE;
@@ -2194,8 +2261,8 @@ export default class GnomePlusPlusExtension extends (Extension ?? Object) {
         }
 
         undo.push(sortAppGrid(), showPinnedAppsInGrid());
-        if (config.confetti)
-            undo.push(setupConfetti(this.dir));
+        if (config.fireworks)
+            undo.push(setupFireworks(this.dir));
         if (config.edgeClick)
             undo.push(setupEdgeClicks(), setupEdgeTooltips());
     }
