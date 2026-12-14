@@ -83,7 +83,7 @@
     margin-left: 1px;
 }
 
-/* Top bar: kitty's background and foreground colours, opaque.
+/* Top bar: the terminal palette's background and foreground colours, opaque.
    Yaru forces a solid top bar colour with !important, so this needs it too. */
 #panel,
 #panel:overview {
@@ -250,7 +250,7 @@
     border-radius: 12px;
 }
 
-/* Around windows in default mode: kitty's blue (color4), faint. */
+/* Around windows in default mode: the terminal palette's blue (Color4), faint. */
 .gnomeplusplus-window-border {
     border: 1px solid rgba(0, 160, 228, 0.35);
     /* The apps' 15px corners plus the border's own width. */

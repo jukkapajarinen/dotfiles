@@ -47,6 +47,7 @@ echo -e "$arrow Create possibly missing directories.";
 $mkdir "$homeDir/.local/share/gnome-shell/extensions/";
 $mkdir "$homeDir/.config/nvim";
 $mkdir "$homeDir/.config/kitty/";
+$mkdir "$homeDir/.local/share/org.gnome.Ptyxis/palettes/";
 $mkdir "$homeDir/.config/Code/User/";
 
 # Linux create dotfile symlinks
@@ -56,6 +57,7 @@ $ln "$scriptDir/bashrc" "$homeDir/.bash_profile";
 $ln "$scriptDir/git-config" "$homeDir/.gitconfig";
 $ln "$scriptDir/git-excludes" "$homeDir/.gitexcludes";
 $ln "$scriptDir/kitty.conf" "$homeDir/.config/kitty/kitty.conf";
+$ln "$scriptDir/ptyxis.palette" "$homeDir/.local/share/org.gnome.Ptyxis/palettes/dotfiles.palette";
 $ln "$scriptDir/starship.toml" "$homeDir/.config/starship.toml";
 $ln "$scriptDir/vimrc" "$homeDir/.vimrc";
 $ln "$scriptDir/vimrc" "$homeDir/.config/nvim/init.vim";

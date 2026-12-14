@@ -54,7 +54,7 @@
   "stylelint.enable": true,
   "telemetry.telemetryLevel": "off",
   "terminal.explorerKind": "external",
-  "terminal.external.linuxExec": "kitty",
+  "terminal.external.linuxExec": "ptyxis",
   "terminal.external.osxExec": "Kitty.app",
   "terminal.integrated.defaultProfile.linux": "bash",
   "terminal.integrated.defaultProfile.osx": "bash",

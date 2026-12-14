@@ -33,6 +33,9 @@ const UUID = 'gnome++@jukkapajarinen.com';
 
 const CUSTOM_KEYBINDING_SCHEMA = 'org.gnome.settings-daemon.plugins.media-keys.custom-keybinding';
 const CUSTOM_KEYBINDINGS_PATH = '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings';
+// A fixed Ptyxis profile, so the same id works on every machine.
+const PTYXIS_PROFILE = '0873604f9ef74146a50501a8dab47438';
+const PTYXIS_PROFILE_SCHEMA = `org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profiles/${PTYXIS_PROFILE}/`;
 
 // ##############################################################################
 // Gnome configurations: [schema, key, value in GVariant text format]
@@ -47,7 +50,7 @@ const SETTINGS = [
     ['org.gnome.desktop.interface', 'accent-color', "'blue'"],
     ['org.gnome.desktop.peripherals.mouse', 'natural-scroll', 'true'],
     ['org.gnome.desktop.calendar', 'show-weekdate', 'true'],
-    ['org.gnome.desktop.default-applications.terminal', 'exec', "'kitty'"],
+    ['org.gnome.desktop.default-applications.terminal', 'exec', "'ptyxis'"],
     ['org.gnome.desktop.interface', 'clock-show-seconds', 'true'],
     ['org.gnome.desktop.interface', 'clock-show-weekday', 'true'],
     ['org.gnome.desktop.interface', 'clock-format', "'24h'"],
@@ -65,13 +68,32 @@ const SETTINGS = [
     ['org.gtk.gtk4.Settings.FileChooser', 'show-hidden', 'true'],
 
     // ##########################################################################
+    // Ptyxis terminal (its palette is ptyxis.palette, linked by INSTALL.sh)
+    // ##########################################################################
+    ['org.gnome.Ptyxis', 'profile-uuids', `['${PTYXIS_PROFILE}']`],
+    ['org.gnome.Ptyxis', 'default-profile-uuid', `'${PTYXIS_PROFILE}'`],
+    ['org.gnome.Ptyxis', 'interface-style', "'dark'"],
+    ['org.gnome.Ptyxis', 'use-system-font', 'false'],
+    // Nerd Font icons fall back to JetBrainsMono Nerd Font through fontconfig.
+    ['org.gnome.Ptyxis', 'font-name', "'Mona Sans Mono 10'"],
+    ['org.gnome.Ptyxis', 'cursor-shape', "'block'"],
+    ['org.gnome.Ptyxis', 'cursor-blink-mode', "'on'"],
+    ['org.gnome.Ptyxis', 'restore-session', 'false'],
+    ['org.gnome.Ptyxis', 'toast-on-copy-clipboard', 'false'],
+    [PTYXIS_PROFILE_SCHEMA, 'label', "'Dotfiles'"],
+    [PTYXIS_PROFILE_SCHEMA, 'palette', "'dotfiles'"],
+    [PTYXIS_PROFILE_SCHEMA, 'opacity', '1.0'],
+    [PTYXIS_PROFILE_SCHEMA, 'limit-scrollback', 'true'],
+    [PTYXIS_PROFILE_SCHEMA, 'scrollback-lines', '4096'],
+
+    // ##########################################################################
     // Gnome keybindings
     // ##########################################################################
     ['org.gnome.settings-daemon.plugins.media-keys', 'custom-keybindings', `['${CUSTOM_KEYBINDINGS_PATH}/custom0/']`],
     ['org.gnome.settings-daemon.plugins.media-keys', 'screensaver', "['<Super>l']"],
     [`${CUSTOM_KEYBINDING_SCHEMA}:${CUSTOM_KEYBINDINGS_PATH}/custom0/`, 'binding', "'<Super>Return'"],
-    [`${CUSTOM_KEYBINDING_SCHEMA}:${CUSTOM_KEYBINDINGS_PATH}/custom0/`, 'command', "'/usr/bin/kitty'"],
-    [`${CUSTOM_KEYBINDING_SCHEMA}:${CUSTOM_KEYBINDINGS_PATH}/custom0/`, 'name', "'Kitty terminal'"],
+    [`${CUSTOM_KEYBINDING_SCHEMA}:${CUSTOM_KEYBINDINGS_PATH}/custom0/`, 'command', "'ptyxis --new-window'"],
+    [`${CUSTOM_KEYBINDING_SCHEMA}:${CUSTOM_KEYBINDINGS_PATH}/custom0/`, 'name', "'Ptyxis terminal'"],
     ['org.gnome.desktop.wm.keybindings', 'move-to-workspace-1', "['<Shift><Control><Super>1']"],
     ['org.gnome.desktop.wm.keybindings', 'move-to-workspace-2', "['<Shift><Control><Super>2']"],
     ['org.gnome.desktop.wm.keybindings', 'move-to-workspace-3', "['<Shift><Control><Super>3']"],

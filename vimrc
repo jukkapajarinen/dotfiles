@@ -504,7 +504,7 @@ else
         \ s:br_white.gui]
 endif
 
-" Match the VS Code / kitty color palette
+" Match the VS Code / terminal color palette
 highlight Normal guibg=#151330 guifg=#ffffff
 highlight NonText guibg=#151330 guifg=#151330
 highlight LineNr guibg=#151330 guifg=#4d6c80

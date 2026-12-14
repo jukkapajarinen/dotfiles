@@ -69,7 +69,7 @@ _tldr_widget() {
 }
 if [[ $- == *i* ]]; then
     bind -x '"§": _tldr_widget';   # VS Code integrated terminal forwards Ctrl+Space as this
-    bind -x '"\C-@": _tldr_widget';   # native terminals (kitty, etc.) send raw NUL for Ctrl+Space
+    bind -x '"\C-@": _tldr_widget';   # native terminals (Ptyxis, etc.) send raw NUL for Ctrl+Space
 fi
 
 # ##############################################################################

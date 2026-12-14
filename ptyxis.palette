@@ -1,0 +1,57 @@
+# ##############################################################################
+# Ptyxis palette (same colours as the old kitty configuration)
+# ##############################################################################
+
+[Palette]
+Name=Dotfiles
+
+# Ptyxis forces the dark style, but give both variants the same colours.
+[Light]
+Background=#0e0c29
+Foreground=#ffffff
+Cursor=#ffffff
+CursorBackground=#ffffff
+CursorForeground=#151330
+TitlebarBackground=#151330
+TitlebarForeground=#ffffff
+Color0=#28353e
+Color1=#FF3F4F
+Color2=#00f968
+Color3=#FFD945
+Color4=#00a0e4
+Color5=#E373CE
+Color6=#19D1E5
+Color7=#aec3d0
+Color8=#475e6c
+Color9=#ff6f7b
+Color10=#40fb8e
+Color11=#ffe374
+Color12=#40b8eb
+Color13=#ea96da
+Color14=#53ddec
+Color15=#becfda
+
+[Dark]
+Background=#0e0c29
+Foreground=#ffffff
+Cursor=#ffffff
+CursorBackground=#ffffff
+CursorForeground=#151330
+TitlebarBackground=#151330
+TitlebarForeground=#ffffff
+Color0=#28353e
+Color1=#FF3F4F
+Color2=#00f968
+Color3=#FFD945
+Color4=#00a0e4
+Color5=#E373CE
+Color6=#19D1E5
+Color7=#aec3d0
+Color8=#475e6c
+Color9=#ff6f7b
+Color10=#40fb8e
+Color11=#ffe374
+Color12=#40b8eb
+Color13=#ea96da
+Color14=#53ddec
+Color15=#becfda
