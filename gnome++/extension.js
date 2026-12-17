@@ -14,6 +14,7 @@ const Main = Extension ? await import('resource:///org/gnome/shell/ui/main.js') 
 const St = Extension ? (await import('gi://St')).default : null;
 const Shell = Extension ? (await import('gi://Shell')).default : null;
 const Meta = Extension ? (await import('gi://Meta')).default : null;
+const Mtk = Extension ? (await import('gi://Mtk')).default : null;
 const Background = Extension ? await import('resource:///org/gnome/shell/ui/background.js') : null;
 const PopupMenu = Extension ? await import('resource:///org/gnome/shell/ui/popupMenu.js') : null;
 const PanelMenu = Extension ? await import('resource:///org/gnome/shell/ui/panelMenu.js') : null;
@@ -402,6 +403,10 @@ function setupWindowBorders() {
             });
             actor.add_child(border);
             borders.set(window, border);
+            // An app's shadow can change size without the window changing
+            // size, for example when it loses focus: that moves the window
+            // within its actor, so place the border again.
+            actor.connectObject('notify::size', () => update(window), border);
         }
         // Snapped to a side of the screen, windows have square corners.
         if (window.maximized_vertically)
@@ -410,11 +415,17 @@ function setupWindowBorders() {
             border.remove_style_class_name('gnomeplusplus-snapped');
 
         // Just outside the frame. The actor also covers the app's own shadow.
+        // Set only on a change: setting it can resize the actor, which calls
+        // this again.
         const frame = window.get_frame_rect();
         const buffer = window.get_buffer_rect();
         const width = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        border.set_position(frame.x - buffer.x - width, frame.y - buffer.y - width);
-        border.set_size(frame.width + 2 * width, frame.height + 2 * width);
+        const [x, y] = [frame.x - buffer.x - width, frame.y - buffer.y - width];
+        const [w, h] = [frame.width + 2 * width, frame.height + 2 * width];
+        if (border.x !== x || border.y !== y)
+            border.set_position(x, y);
+        if (border.width !== w || border.height !== h)
+            border.set_size(w, h);
     };
     const updateAll = () => [...borders.keys()].forEach(update);
 
@@ -871,6 +882,8 @@ class Tiler {
 
             // The work area already leaves the gap at the screen's edges (see
             // setupScreenGaps), so only the gaps between tiles are added here.
+            // While a maximized window covers the screen, the tiles under it
+            // reach the edges.
             const {x, y, width, height} = workspace.get_work_area_for_monitor(monitor);
             const area = {x, y, width, height};
             const {rects, splits} = splitArea(area, monitorWindows.length, state.ratios.get(monitor) ?? []);
@@ -2043,39 +2056,86 @@ function sortAppGrid() {
 }
 
 // A gap of config.tileGap along each screen's edges, below the top bar too, on
-// workspaces in either mode: invisible top bar-like strips (struts) that only
-// reserve space, so the work area shrinks by the gap. Maximized windows then
-// keep the gap, and tiled windows get it at the screen's edges. The strips
-// take no clicks and drop out for fullscreen windows. Returns a function that
-// undoes it.
+// workspaces in either mode: extra struts, the space the top bar reserves, so
+// the work area shrinks by the gap and tiled and half-snapped windows get it
+// at the screen's edges. A screen with a maximized window on a workspace has
+// no gap there, so the window fills the screen. Returns a function that undoes
+// it.
 function setupScreenGaps() {
-    const strips = [];
-    const build = () => {
-        strips.splice(0).forEach(strip => strip.destroy());
+    const isMaximizedOn = (workspace, monitor) => workspace.list_windows().some(window =>
+        window.get_monitor() === monitor && !window.minimized &&
+        window.maximized_horizontally && window.maximized_vertically);
+    const gapStruts = workspace => {
         const gap = config.tileGap;
+        const struts = [];
         for (const monitor of Main.layoutManager.monitors) {
+            if (isMaximizedOn(workspace, monitor.index))
+                continue;
             const {x, y, width, height} = monitor;
             const top = gap + (monitor.index === Main.layoutManager.primaryIndex ? Main.layoutManager.panelBox.height : 0);
-            for (const rect of [
-                {x, y, width, height: top},
-                {x, y: y + height - gap, width, height: gap},
-                {x, y, width: gap, height},
-                {x: x + width - gap, y, width: gap, height},
-            ]) {
-                const strip = new St.Widget({...rect, reactive: false});
-                Main.layoutManager.addChrome(strip, {affectsStruts: true, trackFullscreen: true});
-                strips.push(strip);
-            }
+            for (const [rect, side] of [
+                [{x, y, width, height: top}, Meta.Side.TOP],
+                [{x, y: y + height - gap, width, height: gap}, Meta.Side.BOTTOM],
+                [{x, y, width: gap, height}, Meta.Side.LEFT],
+                [{x: x + width - gap, y, width: gap, height}, Meta.Side.RIGHT],
+            ])
+                struts.push(new Meta.Strut({rect: new Mtk.Rectangle(rect), side}));
+        }
+        return struts;
+    };
+
+    // The shell sets the same struts on every workspace; add each one's gaps.
+    const workspace = Meta.Workspace.prototype;
+    const {set_builtin_struts: setStruts} = workspace;
+    workspace.set_builtin_struts = function (struts) {
+        setStruts.call(this, [...struts, ...gapStruts(this)]);
+    };
+
+    // Set the struts again only when a screen gains or loses its gap.
+    const tracker = {};
+    const gapless = () => {
+        const manager = global.workspace_manager;
+        return Array.from({length: manager.n_workspaces}, (_value, i) => manager.get_workspace_by_index(i))
+            .flatMap((ws, i) => Main.layoutManager.monitors
+                .filter(monitor => isMaximizedOn(ws, monitor.index)).map(monitor => `${i}:${monitor.index}`))
+            .join(' ');
+    };
+    let last = gapless();
+    const check = () => {
+        const now = gapless();
+        if (now !== last) {
+            last = now;
+            Main.layoutManager._queueUpdateRegions();
         }
     };
-    Main.layoutManager.connectObject('monitors-changed', build, strips);
-    Main.layoutManager.panelBox.connectObject('notify::height', build, strips);
-    build();
+    const watch = window => window.connectObject(
+        'notify::maximized-horizontally', check,
+        'notify::maximized-vertically', check,
+        'notify::minimized', check,
+        'workspace-changed', check,
+        'unmanaged', () => {
+            window.disconnectObject(tracker);
+            check();
+        },
+        tracker);
+    global.get_window_actors().forEach(actor => watch(actor.meta_window));
+    global.display.connectObject(
+        'window-created', (_display, window) => watch(window),
+        'window-entered-monitor', check,
+        tracker);
+    global.workspace_manager.connectObject(
+        'workspace-added', check,
+        'workspace-removed', check,
+        'workspaces-reordered', check,
+        tracker);
+    Main.layoutManager._queueUpdateRegions();
 
     return () => {
-        Main.layoutManager.disconnectObject(strips);
-        Main.layoutManager.panelBox.disconnectObject(strips);
-        strips.splice(0).forEach(strip => strip.destroy());
+        global.display.disconnectObject(tracker);
+        global.workspace_manager.disconnectObject(tracker);
+        global.get_window_actors().forEach(actor => actor.meta_window.disconnectObject(tracker));
+        workspace.set_builtin_struts = setStruts;
+        Main.layoutManager._queueUpdateRegions();
     };
 }
 

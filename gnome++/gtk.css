@@ -3,8 +3,8 @@
    Linked as ~/.config/gtk-4.0/gtk.css by INSTALL.sh and the gnome++ "Dotfiles
    Theme" toggle; apps read it when they start. The same indigo layers as VS
    Code, the terminal and the shell (gnome++/theme.css): content #0e0c29,
-   window, sidebars and header bars #151330, cards, popovers and dialogs
-   #1c1a37, lines #262441. Anything switched on or chosen gets the wallpaper's
+   window, sidebars and header bars #1b1939, cards, popovers and dialogs
+   #232146, lines #262441. Anything switched on or chosen gets the wallpaper's
    blue gradient (#2939ed → #4f6bff), with #8ba4ff for accent text, links and
    focus rings. Status colours come from the terminal palette.
    Dark style only: in light style apps keep Yaru's look.
@@ -13,42 +13,42 @@
 @media (prefers-color-scheme: dark) {
     :root {
         /* Window and content */
-        --window-bg-color: #151330;
+        --window-bg-color: #1b1939;
         --window-fg-color: #ffffff;
         --view-bg-color: #0e0c29;
         --view-fg-color: #ffffff;
 
         /* Header bars */
-        --headerbar-bg-color: #151330;
+        --headerbar-bg-color: #26244b;
         --headerbar-fg-color: #ffffff;
-        --headerbar-backdrop-color: #151330;
-        --headerbar-border-color: #262441;
+        --headerbar-backdrop-color: #26244b;
+        --headerbar-border-color: #34325e;
         --headerbar-shade-color: rgba(5, 4, 20, 0.36);
         --headerbar-darker-shade-color: rgba(5, 4, 20, 0.9);
 
         /* Sidebars (Settings' page list, Files' places) */
-        --sidebar-bg-color: #151330;
+        --sidebar-bg-color: #1b1939;
         --sidebar-fg-color: #ffffff;
-        --sidebar-backdrop-color: #151330;
+        --sidebar-backdrop-color: #1b1939;
         --sidebar-border-color: #262441;
         --sidebar-shade-color: rgba(5, 4, 20, 0.25);
-        --secondary-sidebar-bg-color: #110f2c;
+        --secondary-sidebar-bg-color: #171533;
         --secondary-sidebar-fg-color: #ffffff;
-        --secondary-sidebar-backdrop-color: #110f2c;
+        --secondary-sidebar-backdrop-color: #171533;
         --secondary-sidebar-border-color: #262441;
         --secondary-sidebar-shade-color: rgba(5, 4, 20, 0.25);
 
         /* Boxed lists and cards */
-        --card-bg-color: #1c1a37;
+        --card-bg-color: #232146;
         --card-fg-color: #ffffff;
         --card-shade-color: rgba(5, 4, 20, 0.36);
-        --thumbnail-bg-color: #1c1a37;
+        --thumbnail-bg-color: #232146;
         --thumbnail-fg-color: #ffffff;
 
         /* Dialogs and popovers */
-        --dialog-bg-color: #1c1a37;
+        --dialog-bg-color: #232146;
         --dialog-fg-color: #ffffff;
-        --popover-bg-color: #1c1a37;
+        --popover-bg-color: #232146;
         --popover-fg-color: #ffffff;
         --popover-shade-color: rgba(5, 4, 20, 0.25);
 
@@ -62,7 +62,7 @@
         --border-color: #2f2d4f;
 
         /* Tab overview, and the selected item of a toggle group */
-        --overview-bg-color: #151330;
+        --overview-bg-color: #1b1939;
         --overview-fg-color: #ffffff;
         --active-toggle-bg-color: #2939ed;
         --active-toggle-fg-color: #ffffff;
@@ -94,17 +94,17 @@
     }
 
     /* The same for widgets that use the older named colours */
-    @define-color window_bg_color #151330;
+    @define-color window_bg_color #1b1939;
     @define-color window_fg_color #ffffff;
     @define-color view_bg_color #0e0c29;
     @define-color view_fg_color #ffffff;
-    @define-color headerbar_bg_color #151330;
+    @define-color headerbar_bg_color #26244b;
     @define-color headerbar_fg_color #ffffff;
-    @define-color card_bg_color #1c1a37;
+    @define-color card_bg_color #232146;
     @define-color card_fg_color #ffffff;
-    @define-color popover_bg_color #1c1a37;
+    @define-color popover_bg_color #232146;
     @define-color popover_fg_color #ffffff;
-    @define-color dialog_bg_color #1c1a37;
+    @define-color dialog_bg_color #232146;
     @define-color dialog_fg_color #ffffff;
     @define-color accent_bg_color #2939ed;
     @define-color accent_fg_color #ffffff;
@@ -131,9 +131,7 @@
     progressbar > trough > progress,
     levelbar > trough > block.filled,
     calendar > grid > label.day-number:selected,
-    toggle-group > toggle:checked,
-    .linked > button:checked,
-    stackswitcher > button:checked {
+    toggle-group > toggle:checked {
         background-color: #2939ed;
         background-image: linear-gradient(to right, #2939ed, #4f6bff);
         color: #ffffff;
@@ -145,9 +143,7 @@
     check:indeterminate:hover,
     radio:checked:hover,
     radio:indeterminate:hover,
-    toggle-group > toggle:checked:hover,
-    .linked > button:checked:hover,
-    stackswitcher > button:checked:hover {
+    toggle-group > toggle:checked:hover {
         background-image: linear-gradient(to right, #3446f5, #6680ff);
     }
 
@@ -209,37 +205,37 @@
     }
 
     /* ==========================================================================
-       Buttons, entries and other controls
+       Title bars: one colour across the whole window, focused or not
        ========================================================================== */
 
-    /* Plain buttons: a solid indigo fill, a lighter one on hover */
-    button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(:checked),
-    spinbutton > button,
-    dropdown > button,
-    combobox > box > button,
-    menubutton:not(.flat) > button {
-        background-color: #262449;
+    /* Split windows (Files, Settings) have a header bar over each pane, which
+       libadwaita leaves see-through, showing the sidebar's colour on one side
+       and the content's on the other. Fill the whole top bar of each pane, and
+       stand-alone header bars, with the title bar colour instead. */
+    toolbarview > .top-bar,
+    headerbar,
+    headerbar:backdrop {
+        background-color: #26244b;
     }
 
-    button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(:checked):hover {
-        background-color: #302e5a;
+    toolbarview > .top-bar {
+        box-shadow: inset 0 -1px #34325e;
     }
 
-    button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(:checked):active {
-        background-color: #3a3a72;
+    toolbarview > .top-bar headerbar,
+    toolbarview > .top-bar headerbar:backdrop {
+        background-color: transparent;
+        box-shadow: none;
     }
 
-    /* Flat buttons (header bar icons and such): the same tints on hover */
-    button.flat:hover,
-    headerbar button:not(.suggested-action):not(.destructive-action):hover {
-        background-color: #262449;
+    /* libadwaita fades a title bar's contents when the window loses focus. */
+    headerbar:backdrop > windowhandle {
+        filter: none;
     }
 
-    button.flat:active,
-    button.flat:checked,
-    headerbar button:not(.suggested-action):not(.destructive-action):checked {
-        background-color: #302e5a;
-    }
+    /* ==========================================================================
+       Buttons, entries and other controls
+       ========================================================================== */
 
     /* Text entries and search fields: the content indigo, a blue ring while
        typing */
@@ -297,11 +293,11 @@
     row.activatable:hover,
     .boxed-list > row.activatable:hover,
     list > row.activatable:hover {
-        background-color: #262449;
+        background-color: #2c2a55;
     }
 
     row.activatable:active {
-        background-color: #302e5a;
+        background-color: #36346a;
     }
 
     row:selected,
@@ -331,7 +327,7 @@
 
     .navigation-sidebar > row:hover:not(:selected),
     placessidebar row:hover:not(:selected) {
-        background-color: #232149;
+        background-color: #2a2852;
     }
 
     /* Separators and frames: indigo lines */
@@ -350,12 +346,12 @@
     /* Column view headers (Files' list view) */
     columnview > header > button,
     treeview.view > header > button {
-        background-color: #151330;
+        background-color: #1b1939;
         color: rgba(255, 255, 255, 0.75);
     }
 
     columnview > header > button:hover {
-        background-color: #1c1a37;
+        background-color: #232146;
     }
 
     /* Scrollbars: indigo handles */
@@ -379,17 +375,17 @@
        underline */
     tabbar tab:selected,
     notebook > header > tabs > tab:checked {
-        background-color: #1c1a37;
+        background-color: #232146;
         box-shadow: inset 0 -2px #4f6bff;
     }
 
     tabbar tab:hover:not(:selected),
     notebook > header > tabs > tab:hover:not(:checked) {
-        background-color: #1a1836;
+        background-color: #26244b;
     }
 
     notebook > header {
-        background-color: #110f2c;
+        background-color: #171533;
     }
 
     notebook > stack:not(:only-child) {
@@ -416,7 +412,7 @@
     /* Tooltips: solid indigo with a light rim */
     tooltip,
     tooltip.background {
-        background-color: #1c1a37;
+        background-color: #232146;
         color: #ffffff;
         border: 1px solid #2f335e;
         box-shadow: none;
@@ -424,7 +420,7 @@
 
     /* Toasts ("File deleted" and such) */
     toast {
-        background-color: #262449;
+        background-color: #2c2a55;
         color: #ffffff;
     }
 
@@ -448,22 +444,15 @@
         box-shadow: inset 0 -2px #4f6bff;
     }
 
-    /* Window shadows: indigo-black, not grey */
+    /* Window shadows: indigo-black, not grey. The same shape as libadwaita's,
+       centred and as wide whether the window is active or not: GTK sizes the
+       area around a window from its shadow, so a different shadow when
+       inactive would move the window's contents. */
     window.csd {
-        box-shadow: 0 1px 3px 3px transparent, 0 2px 14px 5px rgba(5, 4, 20, 0.5), 0 0 0 1px rgba(5, 4, 20, 0.8);
+        box-shadow: 0 0 14px 5px rgba(5, 4, 20, 0.35), 0 0 5px 2px rgba(5, 4, 20, 0.25), 0 0 0 1px rgba(5, 4, 20, 0.6);
     }
 
     window.csd:backdrop {
-        box-shadow: 0 1px 3px 3px transparent, 0 2px 6px 2px rgba(5, 4, 20, 0.35), 0 0 0 1px rgba(5, 4, 20, 0.7);
-    }
-
-    window.maximized,
-    window.fullscreen,
-    window.tiled,
-    window.tiled-top,
-    window.tiled-left,
-    window.tiled-right,
-    window.tiled-bottom {
-        box-shadow: none;
+        box-shadow: 0 0 14px 5px transparent, 0 0 10px 5px rgba(5, 4, 20, 0.2), 0 0 0 1px rgba(5, 4, 20, 0.5);
     }
 }
