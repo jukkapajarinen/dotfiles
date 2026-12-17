@@ -88,11 +88,6 @@
    Gnome++ widgets
    ============================================================================== */
 
-/* Around windows in default mode: the terminal palette's blue (Color4), faint. */
-.gnomeplusplus-window-border {
-    border-color: #242b76;
-}
-
 /* The tile a dragged window would swap into. */
 .gnomeplusplus-tile-drop {
     background-gradient-direction: horizontal;

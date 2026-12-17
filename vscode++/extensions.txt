@@ -1,0 +1,14 @@
+anthropic.claude-code
+cjhowe7.laravel-blade
+dbaeumer.vscode-eslint
+ginfuru.ginfuru-vscode-jekyll-syntax
+marcostazi.vs-code-drupal
+mblode.twig-language-2
+ms-python.python
+nemesarial.dust
+redhat.vscode-xml
+stylelint.vscode-stylelint
+syler.sass-indented
+timonwong.shellcheck
+torn4dom4n.latex-support
+xadillax.viml

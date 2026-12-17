@@ -37,8 +37,6 @@ alias open='xdg-open';
 which batcat &> /dev/null && alias bat='batcat';
 which batcat &> /dev/null && alias cat='bat -p';
 alias backup='sudo bash -c "cd / && mkdir -p backups && tar -cvpzf backups/backup_$(date +"%Y-%m-%d_%H-%M").tar.gz --exclude=/backups/*.tar.gz --one-file-system /"';
-alias vscodeExport='code --list-extensions > ~/.config/Code/User/extensions.txt';
-alias vscodeImport='cat ~/.config/Code/User/extensions.txt | xargs -L 1 code --install-extension';
 
 # ##############################################################################
 # Command guidance (tldr cheatsheets)

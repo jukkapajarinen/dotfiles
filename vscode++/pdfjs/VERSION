@@ -1,0 +1,1 @@
+PDF.js 6.5.438 (https://github.com/mozilla/pdf.js/releases/tag/v6.5.438), the generic viewer build, Apache License 2.0 (LICENSE). Trimmed: no source maps, debugger, scripting sandbox, renderer or sample PDF, and only the en-US locale.

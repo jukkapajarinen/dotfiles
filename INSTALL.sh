@@ -66,9 +66,18 @@ $ln "$scriptDir/vimrc" "$homeDir/.config/nvim/init.vim";
 $ln "$scriptDir/gnome++" "$homeDir/.local/share/gnome-shell/extensions/gnome++@jukkapajarinen.com";
 $ln "$scriptDir/vscode-settings.json" "$homeDir/.config/Code/User/settings.json";
 $ln "$scriptDir/vscode-keybindings.json" "$homeDir/.config/Code/User/keybindings.json";
-$ln "$scriptDir/vscode-extensions.txt" "$homeDir/.config/Code/User/extensions.txt";
 $ln "$scriptDir/kbd/Xmodmap" "$homeDir/.Xmodmap";
 sudo $ln "$scriptDir/kbd/fi_mac_with_euro" "/usr/share/X11/xkb/symbols/fi";
+
+# Linux install the vscode++ extension: colour highlighting, Sort JSON,
+# PDF preview and the GTK-height title bar (offers its patch on startup). It
+# brings the extensions in vscode++/extensions.txt with it.
+if command -v code >/dev/null && ask "Install vscode++ VS Code extension?"; then
+  echo -e "$arrow Install vscode++ VS Code extension.";
+  vsix="$(mktemp --suffix=.vsix)";
+  python3 "$scriptDir/vscode++/build.py" "$vsix" && code --install-extension "$vsix" --force;
+  rm -f "$vsix";
+fi
 
 # Linux set the desktop wallpaper (the Gnome extension sets the same keys)
 if ask "Set desktop wallpaper?"; then

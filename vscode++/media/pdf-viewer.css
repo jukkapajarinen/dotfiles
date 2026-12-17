@@ -1,0 +1,11 @@
+/* The PDF viewer in the VS Code theme's indigo: pages on the editor colour,
+   toolbar and sidebar in the side bar colour, menus and dialogs a step up. */
+:root {
+    --body-bg-color: #0e0c29;
+    --toolbar-bg-color: #1b1939;
+    --toolbar-border-color: #262441;
+    --sidebar-bg-color: #1b1939;
+    --field-bg-color: #0e0c29;
+    --doorhanger-bg-color: #232146;
+    --dialog-bg-color: #232146;
+}

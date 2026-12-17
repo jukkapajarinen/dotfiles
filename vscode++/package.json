@@ -1,0 +1,79 @@
+{
+  "name": "vscodeplusplus",
+  "displayName": "vscode++",
+  "description": "Jukka's dotfiles for VS Code: the extensions in extensions.txt, colour highlighting, Sort JSON, a PDF preview, and a title bar like GTK title bars.",
+  "version": "2.2.0",
+  "publisher": "jukkapajarinen",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onCustomEditor:vscodeplusplus.pdfPreview"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "vscodeplusplus.sortJson",
+        "title": "Sort JSON",
+        "category": "vscode++"
+      },
+      {
+        "command": "vscodeplusplus.sortJsonReverse",
+        "title": "Sort JSON (Reverse)",
+        "category": "vscode++"
+      },
+      {
+        "command": "vscodeplusplus.installExtensions",
+        "title": "Install Extensions from extensions.txt",
+        "category": "vscode++"
+      },
+      {
+        "command": "vscodeplusplus.titlebarApply",
+        "title": "Make the Title Bar like GTK",
+        "category": "vscode++"
+      },
+      {
+        "command": "vscodeplusplus.titlebarRevert",
+        "title": "Restore the Original Title Bar",
+        "category": "vscode++"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "vscodeplusplus.pdfPreview",
+        "displayName": "PDF Preview",
+        "selector": [
+          {
+            "filenamePattern": "*.pdf"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "vscodeplusplus.sortJson",
+          "when": "editorLangId =~ /^jsonc?$/",
+          "group": "7_modification"
+        },
+        {
+          "command": "vscodeplusplus.sortJsonReverse",
+          "when": "editorLangId =~ /^jsonc?$/",
+          "group": "7_modification"
+        }
+      ]
+    }
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  }
+}

@@ -84,7 +84,6 @@ Link "$scriptDir\vimrc" "$homeDir\.vimrc";
 Link "$scriptDir\vimrc" "$env:LOCALAPPDATA\nvim\init.vim";
 Link "$scriptDir\vscode-settings.json" "$env:APPDATA\Code\User\settings.json";
 Link "$scriptDir\vscode-keybindings.json" "$env:APPDATA\Code\User\keybindings.json";
-Link "$scriptDir\vscode-extensions.txt" "$env:APPDATA\Code\User\extensions.txt";
 
 # Windows set the desktop wallpaper (Fill style, like Gnome's zoom)
 if (Ask "Set desktop wallpaper?") {
@@ -103,7 +102,7 @@ public static extern int SystemParametersInfo(int uAction, int uParam, string lp
 # Windows install VS Code extensions
 if ((Get-Command code -ErrorAction SilentlyContinue) -and (Ask "Install VS Code extensions?")) {
   Arrow "Install VS Code extensions.";
-  Get-Content "$scriptDir\vscode-extensions.txt" | Where-Object { $_.Trim() } | ForEach-Object {
+  Get-Content "$scriptDir\vscode++\extensions.txt" | Where-Object { $_.Trim() } | ForEach-Object {
     code --install-extension $_.Trim();
   }
 }

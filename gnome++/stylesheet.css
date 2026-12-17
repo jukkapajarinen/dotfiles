@@ -242,29 +242,6 @@
     border-radius: 12px;
 }
 
-/* Around windows in default mode: a faint line. */
-.gnomeplusplus-window-border {
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    /* The apps' 15px corners plus the border's own width. */
-    border-radius: 16px 16px 0 0;
-}
-
-.gnomeplusplus-window-border.gnomeplusplus-round-bottom {
-    border-radius: 16px;
-}
-
-.gnomeplusplus-window-border.gnomeplusplus-chrome {
-    border-radius: 13px 13px 0 0;
-}
-
-.gnomeplusplus-window-border.gnomeplusplus-small-corners {
-    border-radius: 7px;
-}
-
-.gnomeplusplus-window-border.gnomeplusplus-snapped {
-    border-radius: 0;
-}
-
 /* Top bar stopwatches: digits of equal width so the time doesn't jiggle. An
    unused one is dimmed, a running one is the lightened accent colour. */
 .gnomeplusplus-stopwatch {
