@@ -10,7 +10,7 @@ export default {
     // A stopwatch right of the clock in the middle of the top bar.
     stopwatch: true,
     // Blur the wallpaper behind the top bar, overview, menus and dialogs.
-    blur: true,
+    blur: false,
     // Double-clicking empty top bar space sets off fireworks.
     fireworks: true,
     // Clicking the top-left corner of the screen toggles the app grid.
@@ -26,7 +26,7 @@ export default {
     clockFormat: '%d.%m.%Y – %H.%M:%S',
 
     // Pixels around and between tiled windows.
-    tileGap: 8,
+    tileGap: 12,
 
     // Blur strength and dimming, blur-my-shell's defaults.
     blurRadius: 30,
@@ -39,9 +39,10 @@ export default {
     fireworkBursts: 4,
     fireworkSparks: 70, // per burst
     fireworksDuration: 3000, // ms
+    // Spark colours: the terminal palette's neon colours.
     fireworkColors: [
-        [249, 65, 68], [248, 150, 30], [249, 199, 79], [144, 190, 109],
-        [67, 170, 139], [53, 132, 228], [155, 89, 182], [255, 255, 255],
+        [255, 63, 79], [255, 217, 69], [0, 249, 104], [25, 209, 229],
+        [0, 160, 228], [122, 111, 240], [227, 115, 206], [255, 255, 255],
     ],
 
     // How long a button is hovered before its tooltip shows.

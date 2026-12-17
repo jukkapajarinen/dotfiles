@@ -28,11 +28,24 @@ const OsdWindow = Extension ? await import('resource:///org/gnome/shell/ui/osdWi
 const SwitcherPopup = Extension ? await import('resource:///org/gnome/shell/ui/switcherPopup.js') : null;
 const Graphene = Extension ? (await import('gi://Graphene')).default : null;
 const WorkspaceSwitcherPopup = Extension ? await import('resource:///org/gnome/shell/ui/workspaceSwitcherPopup.js') : null;
+const BarLevel = Extension ? await import('resource:///org/gnome/shell/ui/barLevel.js') : null;
+const QuickSettings = Extension ? await import('resource:///org/gnome/shell/ui/quickSettings.js') : null;
 
 const UUID = 'gnome++@jukkapajarinen.com';
 
 const CUSTOM_KEYBINDING_SCHEMA = 'org.gnome.settings-daemon.plugins.media-keys.custom-keybinding';
 const CUSTOM_KEYBINDINGS_PATH = '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings';
+
+// The extension directory is symlinked from the dotfiles repo, so resolve the
+// link to find the extension's folder in the repo (the theme's gtk.css is
+// linked from there), and the repo root above it (images/).
+function realDir(extensionDir) {
+    const info = extensionDir.query_info('standard::is-symlink,standard::symlink-target', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
+    return info.get_is_symlink() ? extensionDir.get_parent().resolve_relative_path(info.get_symlink_target()) : extensionDir;
+}
+
+const EXTENSION_DIR = realDir(Gio.File.new_for_uri(import.meta.url).get_parent());
+
 // A fixed Ptyxis profile, so the same id works on every machine.
 const PTYXIS_PROFILE = '0873604f9ef74146a50501a8dab47438';
 const PTYXIS_PROFILE_SCHEMA = `org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profiles/${PTYXIS_PROFILE}/`;
@@ -41,14 +54,18 @@ const PTYXIS_PROFILE_SCHEMA = `org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profil
 // Gnome configurations: [schema, key, value in GVariant text format]
 // ##############################################################################
 const SETTINGS = [
-    ['org.gnome.desktop.input-sources', 'sources', "[('xkb', 'fi+mac')]"],
-    // Ubuntu's tiling assistant would clash with the extension's own tiling mode.
-    ['org.gnome.shell', 'disabled-extensions', "['ubuntu-dock@ubuntu.com', 'tiling-assistant@ubuntu.com']"],
+    // Dark style, Yaru's blue GTK 3 and icon themes, blue accent
     ['org.gnome.desktop.interface', 'color-scheme', "'prefer-dark'"],
     ['org.gnome.desktop.interface', 'gtk-theme', "'Yaru-blue-dark'"],
     ['org.gnome.desktop.interface', 'icon-theme', "'Yaru-blue-dark'"],
     ['org.gnome.desktop.interface', 'accent-color', "'blue'"],
+    ['org.gnome.desktop.input-sources', 'sources', "[('xkb', 'fi+mac')]"],
+    // Ubuntu's tiling assistant would clash with the extension's own tiling mode.
+    ['org.gnome.shell', 'disabled-extensions', "['ubuntu-dock@ubuntu.com', 'tiling-assistant@ubuntu.com']"],
     ['org.gnome.desktop.peripherals.mouse', 'natural-scroll', 'true'],
+    // No app grid folders: every app at the top level. An explicit empty list,
+    // as an unset one makes the shell recreate its default folders.
+    ['org.gnome.desktop.app-folders', 'folder-children', '[]'],
     ['org.gnome.desktop.calendar', 'show-weekdate', 'true'],
     ['org.gnome.desktop.default-applications.terminal', 'exec', "'ptyxis'"],
     ['org.gnome.desktop.interface', 'clock-show-seconds', 'true'],
@@ -70,19 +87,22 @@ const SETTINGS = [
     // ##########################################################################
     // Ptyxis terminal (its palette is ptyxis.palette, linked by INSTALL.sh)
     // ##########################################################################
+    ['org.gnome.Ptyxis', 'restore-session', 'false'],
+    ['org.gnome.Ptyxis', 'toast-on-copy-clipboard', 'false'],
     ['org.gnome.Ptyxis', 'profile-uuids', `['${PTYXIS_PROFILE}']`],
     ['org.gnome.Ptyxis', 'default-profile-uuid', `'${PTYXIS_PROFILE}'`],
     ['org.gnome.Ptyxis', 'interface-style', "'dark'"],
     ['org.gnome.Ptyxis', 'use-system-font', 'false'],
-    // Nerd Font icons fall back to JetBrainsMono Nerd Font through fontconfig.
-    ['org.gnome.Ptyxis', 'font-name', "'Mona Sans Mono 10'"],
+    // The same text as VS Code's integrated terminal: Mona Sans Mono at 14px
+    // (10.5pt), bold text in the bright colours. Nerd Font icons fall back to
+    // JetBrainsMono Nerd Font through fontconfig.
+    ['org.gnome.Ptyxis', 'font-name', "'Mona Sans Mono 10.5'"],
     ['org.gnome.Ptyxis', 'cursor-shape', "'block'"],
     ['org.gnome.Ptyxis', 'cursor-blink-mode', "'on'"],
-    ['org.gnome.Ptyxis', 'restore-session', 'false'],
-    ['org.gnome.Ptyxis', 'toast-on-copy-clipboard', 'false'],
     [PTYXIS_PROFILE_SCHEMA, 'label', "'Dotfiles'"],
     [PTYXIS_PROFILE_SCHEMA, 'palette', "'dotfiles'"],
     [PTYXIS_PROFILE_SCHEMA, 'opacity', '1.0'],
+    [PTYXIS_PROFILE_SCHEMA, 'bold-is-bright', 'true'],
     [PTYXIS_PROFILE_SCHEMA, 'limit-scrollback', 'true'],
     [PTYXIS_PROFILE_SCHEMA, 'scrollback-lines', '4096'],
 
@@ -161,8 +181,7 @@ function formatClock() {
 // switches to that workspace; clicking the current one opens the overview,
 // double-clicking a number switches that workspace between tiling mode and
 // default mode, as does its right-click menu. Numbers
-// of other workspaces that have windows are white, of empty ones dimmed. Numbers of workspaces in
-// tiling mode get a dotted border, and their dots in the
+// of workspaces in tiling mode get a dotted border, and their dots in the
 // popup shown when switching workspaces with the keyboard become squares.
 function createWorkspaceButtons() {
     const manager = global.workspace_manager;
@@ -850,9 +869,10 @@ class Tiler {
             if (!monitorWindows.length)
                 continue;
 
+            // The work area already leaves the gap at the screen's edges (see
+            // setupScreenGaps), so only the gaps between tiles are added here.
             const {x, y, width, height} = workspace.get_work_area_for_monitor(monitor);
-            const gap = config.tileGap;
-            const area = {x: x + gap, y: y + gap, width: width - 2 * gap, height: height - 2 * gap};
+            const area = {x, y, width, height};
             const {rects, splits} = splitArea(area, monitorWindows.length, state.ratios.get(monitor) ?? []);
             state.tiles.set(monitor, {area, windows: monitorWindows, splits});
             rects.forEach((rect, i) => state.rects.set(monitorWindows[i], rect));
@@ -1012,6 +1032,144 @@ function addTooltip(button, getText, menu = null) {
             menu.disconnect(menuId);
         hide();
         hideButtonTooltips.delete(hide);
+    };
+}
+
+// Sliders and OSD levels fill with a gradient. The shell paints a bar level's
+// filled part in one solid colour in code, so hand each repaint a drawing
+// context that swaps that colour for a gradient across the bar, its colours
+// from the -gnomeplusplus-gradient-start and -end CSS properties. Bars
+// without them stay solid. Returns a function that undoes it.
+function gradientBarLevels() {
+    const proto = BarLevel.BarLevel.prototype;
+    proto.get_context = function () {
+        const cr = St.DrawingArea.prototype.get_context.call(this);
+        const node = this.get_theme_node();
+        const [hasStart, start] = node.lookup_color('-gnomeplusplus-gradient-start', false);
+        const [hasEnd, end] = node.lookup_color('-gnomeplusplus-gradient-end', false);
+        if (!hasStart || !hasEnd)
+            return cr;
+
+        const [width] = this.get_surface_size();
+        const active = this._barLevelActiveColor;
+        cr.setSourceColor = function (color) {
+            if (color !== active) {
+                Cairo.Context.prototype.setSourceColor.call(this, color);
+                return;
+            }
+            const gradient = new Cairo.LinearGradient(0, 0, width, 0);
+            [start, end].forEach(({red, green, blue, alpha}, i) =>
+                gradient.addColorStopRGBA(i, red / 255, green / 255, blue / 255, alpha / 255));
+            this.setSource(gradient);
+        };
+        return cr;
+    };
+    return () => delete proto.get_context;
+}
+
+// The dotfiles theme, switched on and off by a "Dotfiles Theme" toggle in
+// quick settings: the shell's colours from theme.css, and GNOME
+// apps' from gtk.css, linked as ~/.config/gtk-4.0/gtk.css (apps pick
+// that up when they next start). Off is remembered in a file, so it lasts
+// across logins. Returns a function that removes the toggle and the shell
+// colours; the GTK link is left as the toggle last set it.
+const THEME_OFF_FILE = GLib.build_filenamev([GLib.get_user_state_dir(), UUID, 'theme-off']);
+
+function createThemeToggle(ownStylesheet) {
+    const shellStylesheet = EXTENSION_DIR.get_child('theme.css');
+    const gtkStylesheet = EXTENSION_DIR.get_child('gtk.css');
+    const gtkLink = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_config_dir(), 'gtk-4.0', 'gtk.css']));
+    const offFile = Gio.File.new_for_path(THEME_OFF_FILE);
+    const stTheme = () => St.ThemeContext.get_for_stage(global.stage).get_theme();
+
+    // Where two stylesheets set the same thing with equally specific rules,
+    // the shell uses the one loaded first, and it loads this extension's
+    // stylesheet before calling enable(). So take ours out, load the theme,
+    // and put ours back after it.
+    let shellLoaded = false;
+    const setShell = on => {
+        const theme = stTheme();
+        if (!on) {
+            if (shellLoaded)
+                theme.unload_stylesheet(shellStylesheet);
+            shellLoaded = false;
+            return;
+        }
+        if (shellLoaded)
+            return;
+        theme.unload_stylesheet(ownStylesheet);
+        try {
+            theme.load_stylesheet(shellStylesheet);
+            shellLoaded = true;
+        } catch (e) {
+            console.warn(`${UUID}: theme stylesheet not loaded: ${e.message}`);
+        }
+        theme.load_stylesheet(ownStylesheet);
+    };
+
+    // Only ever adds or removes our own link, never a gtk.css of the user's.
+    const setGtk = on => {
+        let target = null;
+        try {
+            const info = gtkLink.query_info('standard::is-symlink,standard::symlink-target', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
+            target = info.get_is_symlink() ? info.get_symlink_target() : '';
+        } catch (e) {
+            if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND)) {
+                console.warn(`${UUID}: ${gtkLink.get_path()}: ${e.message}`);
+                return;
+            }
+        }
+        try {
+            if (on && target === null && gtkStylesheet.query_exists(null)) {
+                GLib.mkdir_with_parents(gtkLink.get_parent().get_path(), 0o755);
+                gtkLink.make_symbolic_link(gtkStylesheet.get_path(), null);
+            } else if (!on && target === gtkStylesheet.get_path()) {
+                gtkLink.delete(null);
+            }
+        } catch (e) {
+            if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.EXISTS))
+                console.warn(`${UUID}: ${gtkLink.get_path()}: ${e.message}`);
+        }
+    };
+
+    const remember = on => {
+        try {
+            if (on) {
+                offFile.delete(null);
+            } else {
+                GLib.mkdir_with_parents(offFile.get_parent().get_path(), 0o700);
+                offFile.replace_contents(new Uint8Array(), null, false, Gio.FileCreateFlags.NONE, null);
+            }
+        } catch (e) {
+            if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND))
+                console.warn(`${UUID}: ${THEME_OFF_FILE}: ${e.message}`);
+        }
+    };
+
+    const on = !offFile.query_exists(null);
+    setShell(on);
+    setGtk(on);
+
+    const toggle = new QuickSettings.QuickToggle({
+        title: 'Dotfiles Theme',
+        icon_name: 'preferences-desktop-appearance-symbolic',
+        toggle_mode: true,
+        checked: on,
+    });
+    toggle.connect('notify::checked', () => {
+        setShell(toggle.checked);
+        setGtk(toggle.checked);
+        remember(toggle.checked);
+    });
+
+    const indicator = new QuickSettings.SystemIndicator();
+    indicator.quickSettingsItems.push(toggle);
+    Main.panel.statusArea.quickSettings.addExternalIndicator(indicator);
+
+    return () => {
+        toggle.destroy();
+        indicator.destroy();
+        setShell(false);
     };
 }
 
@@ -1884,6 +2042,53 @@ function sortAppGrid() {
     };
 }
 
+// A gap of config.tileGap along each screen's edges, below the top bar too, on
+// workspaces in either mode: invisible top bar-like strips (struts) that only
+// reserve space, so the work area shrinks by the gap. Maximized windows then
+// keep the gap, and tiled windows get it at the screen's edges. The strips
+// take no clicks and drop out for fullscreen windows. Returns a function that
+// undoes it.
+function setupScreenGaps() {
+    const strips = [];
+    const build = () => {
+        strips.splice(0).forEach(strip => strip.destroy());
+        const gap = config.tileGap;
+        for (const monitor of Main.layoutManager.monitors) {
+            const {x, y, width, height} = monitor;
+            const top = gap + (monitor.index === Main.layoutManager.primaryIndex ? Main.layoutManager.panelBox.height : 0);
+            for (const rect of [
+                {x, y, width, height: top},
+                {x, y: y + height - gap, width, height: gap},
+                {x, y, width: gap, height},
+                {x: x + width - gap, y, width: gap, height},
+            ]) {
+                const strip = new St.Widget({...rect, reactive: false});
+                Main.layoutManager.addChrome(strip, {affectsStruts: true, trackFullscreen: true});
+                strips.push(strip);
+            }
+        }
+    };
+    Main.layoutManager.connectObject('monitors-changed', build, strips);
+    Main.layoutManager.panelBox.connectObject('notify::height', build, strips);
+    build();
+
+    return () => {
+        Main.layoutManager.disconnectObject(strips);
+        Main.layoutManager.panelBox.disconnectObject(strips);
+        strips.splice(0).forEach(strip => strip.destroy());
+    };
+}
+
+// Dropping an app icon on another in the app grid no longer makes a folder
+// of the two (the folders themselves are emptied in SETTINGS). Dragging icons
+// still reorders them. Returns a function that undoes it.
+function preventAppFolders() {
+    const icon = AppDisplay.AppIcon.prototype;
+    const {_canAccept: canAccept} = icon;
+    icon._canAccept = () => false;
+    return () => (icon._canAccept = canAccept);
+}
+
 // Double-clicking empty top bar space sets off a few fireworks around the
 // middle of the primary screen, each with the bang of assets/firework.wav, while
 // assets/celebration.wav plays over them. Returns a function that undoes it.
@@ -1918,7 +2123,8 @@ function setupFireworks(dir) {
     });
 
     const burst = (cx, cy, radius, delay, life, scaleFactor) => {
-        const {fireworkColors: colors, fireworkSparks: sparks} = config;
+        const {fireworkColors: colors} = config;
+        const {fireworkSparks: sparks} = config;
         const pick = () => colors[Math.floor(Math.random() * colors.length)];
         const [main, accent] = [pick(), pick()];
 
@@ -2175,11 +2381,7 @@ function setupEdgeTooltips() {
 }
 
 function wallpaperSettings(dir) {
-    // The extension directory is symlinked from the dotfiles repo, so resolve
-    // the link to find images/ in the repo root.
-    const info = dir.query_info('standard::is-symlink,standard::symlink-target', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
-    const extensionDir = info.get_is_symlink() ? dir.get_parent().resolve_relative_path(info.get_symlink_target()) : dir;
-    const wallpaper = extensionDir.resolve_relative_path('../images/Wallpaper.svg');
+    const wallpaper = realDir(dir).resolve_relative_path('../images/Wallpaper.svg');
     if (!wallpaper.query_exists(null)) {
         console.warn(`${UUID}: wallpaper not found at ${wallpaper.get_path()}`);
         return [];
@@ -2206,6 +2408,8 @@ export default class GnomePlusPlusExtension extends (Extension ?? Object) {
         setTimezone(config.timezone);
 
         const undo = this._undo = [];
+
+        undo.push(createThemeToggle(this.dir.get_child('stylesheet.css')));
         const {dateMenu, quickSettings} = Main.panel.statusArea;
 
         const update = () => dateMenu._clockDisplay.set_text(formatClock());
@@ -2282,7 +2486,7 @@ export default class GnomePlusPlusExtension extends (Extension ?? Object) {
             }, blurPopups());
         }
 
-        undo.push(sortAppGrid(), showPinnedAppsInGrid());
+        undo.push(sortAppGrid(), showPinnedAppsInGrid(), preventAppFolders(), gradientBarLevels(), setupScreenGaps());
         if (config.fireworks)
             undo.push(setupFireworks(this.dir));
         if (config.edgeClick)

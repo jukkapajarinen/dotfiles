@@ -1,0 +1,929 @@
+/* ##############################################################################
+   GNOME Shell theme: the terminal palette across the shell
+   Loaded by the gnome++ extension on top of its own stylesheet, which keeps
+   the layout: this file only sets colours, so sizes stay the same with the
+   theme on or off. Solid indigo and the wallpaper's blues: one gradient (#2939ed → #4f6bff)
+   for anything switched on or current, a light blue (#8ba4ff) for rims and
+   focus, and a soft blue glow under active items.
+   ############################################################################## */
+
+/* ==============================================================================
+   Top bar
+   ============================================================================== */
+
+/* The terminal palette's background, a faint vertical gradient. Yaru forces a
+   solid top bar colour with !important, so this needs it too. */
+#panel,
+#panel:overview {
+    background-color: #0e0c29 !important;
+    background-gradient-direction: vertical;
+    background-gradient-start: #17143a;
+    background-gradient-end: #0e0c29;
+}
+
+#panel .panel-button,
+#panel .panel-button.clock-display,
+#panel:overview .panel-button,
+#panel:overview .panel-button.clock-display {
+    color: #ffffff;
+}
+
+/* Every top bar button, the clock, the workspace buttons and the app
+   launchers light up in the same blue: a tint on hover and keyboard focus,
+   stronger while pressed or while its menu is open. Yaru tints in white, and
+   highlights the clock's inner pill rather than the button. */
+#panel .panel-button:hover,
+#panel .panel-button:focus,
+#panel .panel-button.clock-display:hover .clock,
+#panel .panel-button.clock-display:focus .clock {
+    box-shadow: inset 0 0 0 100px #1d2267;
+}
+
+#panel .panel-button:active,
+#panel .panel-button:checked,
+#panel .panel-button.clock-display:active .clock,
+#panel .panel-button.clock-display:checked .clock {
+    box-shadow: inset 0 0 0 100px #232c80;
+}
+
+#panel .panel-button:active:hover,
+#panel .panel-button:checked:hover,
+#panel .panel-button.clock-display:active .clock:hover,
+#panel .panel-button.clock-display:checked .clock:hover {
+    box-shadow: inset 0 0 0 100px #273290;
+}
+
+.gnomeplusplus-app:hover,
+.gnomeplusplus-app-placeholder {
+    background-color: #1d2267;
+}
+
+.gnomeplusplus-app:active {
+    background-color: #232c80;
+}
+
+/* Workspace buttons like calendar days: on the calendar's background, and
+   the current one like today, in the blue gradient with a glow. */
+.gnomeplusplus-workspace {
+    background-color: #1e1f41;
+}
+
+.gnomeplusplus-workspace:hover {
+    box-shadow: inset 0 0 0 100px #282a51;
+}
+
+.gnomeplusplus-workspace:active {
+    box-shadow: inset 0 0 0 100px #2f3b8d;
+}
+
+.gnomeplusplus-workspace:checked,
+.gnomeplusplus-workspace:checked:active {
+    background-gradient-direction: horizontal;
+    background-gradient-start: #2939ed;
+    background-gradient-end: #4f6bff;
+    box-shadow: 0 0 8px 0 rgba(64, 87, 248, 0.55);
+    color: #ffffff;
+}
+
+.gnomeplusplus-workspace:checked:hover {
+    background-gradient-start: #3446f5;
+    background-gradient-end: #6680ff;
+    box-shadow: 0 0 8px 0 rgba(64, 87, 248, 0.55);
+}
+
+/* ==============================================================================
+   Gnome++ widgets
+   ============================================================================== */
+
+/* Around windows in default mode: the terminal palette's blue (Color4), faint. */
+.gnomeplusplus-window-border {
+    border-color: #242b76;
+}
+
+/* The tile a dragged window would swap into. */
+.gnomeplusplus-tile-drop {
+    background-gradient-direction: horizontal;
+    background-gradient-start: #1b1e69;
+    background-gradient-end: #262d6e;
+    border-color: #7387d6;
+}
+
+/* A running stopwatch glows light blue. */
+.gnomeplusplus-stopwatch-running {
+    color: #9bbaff;
+    text-shadow: 0 0 6px rgba(139, 164, 255, 0.6);
+}
+
+/* ==============================================================================
+   Menus, quick settings, notifications, OSDs, switchers, dialogs
+   ============================================================================== */
+
+.popup-menu-content.gnomeplusplus-blurred {
+    background-color: #0f0d2a;
+    border-color: #2f335e;
+    box-shadow: 0 12px 32px 0 rgba(0, 0, 0, 0.45);
+}
+
+.notification-banner.gnomeplusplus-blurred,
+.osd-window.gnomeplusplus-blurred,
+.switcher-list.gnomeplusplus-blurred,
+.workspace-switcher.gnomeplusplus-blurred,
+.modal-dialog.gnomeplusplus-blurred,
+.gnomeplusplus-blurred .app-folder-dialog,
+.gnomeplusplus-blurred .modal-dialog {
+    background-color: #151330;
+    border-color: #2d3059;
+}
+
+.notification-banner.gnomeplusplus-blurred:hover {
+    background-color: #1e1c3f;
+}
+
+/* Menu items: a blue tint on hover and keyboard focus, a stronger one while
+   pressed or while their submenu is open. Yaru's solid greys for these states
+   and for open submenus would show as grey blocks on the glass. */
+.popup-menu-item:hover,
+.popup-menu-item:selected,
+.popup-menu-item:focus,
+.popup-sub-menu .popup-menu-item:hover,
+.popup-sub-menu .popup-menu-item:selected,
+.popup-sub-menu .popup-menu-item:focus {
+    background-color: #212668;
+    color: #ffffff;
+}
+
+.popup-menu-item:active,
+.popup-menu-item:checked,
+.popup-menu-item:active:hover,
+.popup-menu-item:active:focus,
+.popup-sub-menu .popup-menu-item:active,
+.popup-sub-menu .popup-menu-item:checked,
+.popup-sub-menu .popup-menu-item:active:hover,
+.popup-sub-menu .popup-menu-item:active:focus {
+    background-color: #262e80;
+    color: #ffffff;
+}
+
+/* An open submenu: a faint light tint under its items instead of grey. */
+.popup-sub-menu {
+    background-color: #211f3a;
+    border-color: #27294f;
+}
+
+.popup-separator-menu-item .popup-separator-menu-item-separator {
+    background-color: #2d3059;
+}
+
+/* Tooltips and window captions: indigo with a blue rim. */
+.dash-label,
+.window-caption {
+    background-color: #0f0d2a;
+    border-color: #242b76;
+    color: #ffffff;
+}
+
+/* ==============================================================================
+   Buttons, cards and fields: Yaru's greys become light blue tints over the
+   indigo, pressed and switched-on states the wallpaper blue, and keyboard focus
+   a light blue ring. Each state repeats Yaru's own selector so it replaces it.
+   ============================================================================== */
+
+/* Buttons: dialogs, notifications, calendar, quick settings, power, overview arrows */
+.button,
+.icon-button,
+.notification-button,
+.audio-selection-device,
+.power-item,
+.message .message-header .message-close-button,
+.message .message-header .message-expand-button,
+.message-notification-group .message-collapse-button,
+.calendar .calendar-month-header .pager-button,
+.quick-toggle-has-menu .quick-toggle-menu-button,
+.page-navigation-arrow,
+.message-media-control {
+    background-color: #232449;
+    color: #ffffff;
+}
+
+.button:hover,
+.icon-button:hover,
+.notification-button:hover,
+.audio-selection-device:hover,
+.power-item:hover,
+.message .message-header .message-close-button:hover,
+.message .message-header .message-expand-button:hover,
+.message-notification-group .message-collapse-button:hover,
+.calendar .calendar-month-header .pager-button:hover,
+.quick-toggle-has-menu .quick-toggle-menu-button:hover,
+.page-navigation-arrow:hover,
+.message-media-control:hover,
+.button:focus:hover,
+.icon-button:focus:hover,
+.notification-button:focus:hover,
+.audio-selection-device:focus:hover,
+.power-item:focus:hover,
+.message .message-header .message-close-button:focus:hover,
+.message .message-header .message-expand-button:focus:hover,
+.message-notification-group .message-collapse-button:focus:hover,
+.calendar .calendar-month-header .pager-button:focus:hover,
+.quick-toggle-has-menu .quick-toggle-menu-button:focus:hover,
+.page-navigation-arrow:focus:hover,
+.message-media-control:focus:hover {
+    background-color: #2d3059;
+}
+
+.button:focus,
+.icon-button:focus,
+.notification-button:focus,
+.audio-selection-device:focus,
+.power-item:focus,
+.message .message-header .message-close-button:focus,
+.message .message-header .message-expand-button:focus,
+.message-notification-group .message-collapse-button:focus,
+.calendar .calendar-month-header .pager-button:focus,
+.quick-toggle-has-menu .quick-toggle-menu-button:focus,
+.page-navigation-arrow:focus,
+.message-media-control:focus {
+    background-color: #232449;
+    box-shadow: inset 0 0 0 2px #6878c1;
+}
+
+.button:active,
+.icon-button:active,
+.notification-button:active,
+.audio-selection-device:active,
+.power-item:active,
+.message .message-header .message-close-button:active,
+.message .message-header .message-expand-button:active,
+.message-notification-group .message-collapse-button:active,
+.calendar .calendar-month-header .pager-button:active,
+.quick-toggle-has-menu .quick-toggle-menu-button:active,
+.page-navigation-arrow:active,
+.message-media-control:active,
+.button:checked,
+.icon-button:checked,
+.notification-button:checked,
+.audio-selection-device:checked,
+.power-item:checked,
+.message .message-header .message-close-button:checked,
+.message .message-header .message-expand-button:checked,
+.message-notification-group .message-collapse-button:checked,
+.calendar .calendar-month-header .pager-button:checked,
+.quick-toggle-has-menu .quick-toggle-menu-button:checked,
+.page-navigation-arrow:checked,
+.message-media-control:checked,
+.button:active:focus,
+.icon-button:active:focus,
+.notification-button:active:focus,
+.audio-selection-device:active:focus,
+.power-item:active:focus,
+.message .message-header .message-close-button:active:focus,
+.message .message-header .message-expand-button:active:focus,
+.message-notification-group .message-collapse-button:active:focus,
+.calendar .calendar-month-header .pager-button:active:focus,
+.quick-toggle-has-menu .quick-toggle-menu-button:active:focus,
+.page-navigation-arrow:active:focus,
+.message-media-control:active:focus,
+.button:checked:focus,
+.icon-button:checked:focus,
+.notification-button:checked:focus,
+.audio-selection-device:checked:focus,
+.power-item:checked:focus,
+.message .message-header .message-close-button:checked:focus,
+.message .message-header .message-expand-button:checked:focus,
+.message-notification-group .message-collapse-button:checked:focus,
+.calendar .calendar-month-header .pager-button:checked:focus,
+.quick-toggle-has-menu .quick-toggle-menu-button:checked:focus,
+.page-navigation-arrow:checked:focus,
+.message-media-control:checked:focus {
+    background-color: #2f3b8d;
+}
+
+.button:active:hover,
+.icon-button:active:hover,
+.notification-button:active:hover,
+.audio-selection-device:active:hover,
+.power-item:active:hover,
+.message .message-header .message-close-button:active:hover,
+.message .message-header .message-expand-button:active:hover,
+.message-notification-group .message-collapse-button:active:hover,
+.calendar .calendar-month-header .pager-button:active:hover,
+.quick-toggle-has-menu .quick-toggle-menu-button:active:hover,
+.page-navigation-arrow:active:hover,
+.message-media-control:active:hover,
+.button:checked:hover,
+.icon-button:checked:hover,
+.notification-button:checked:hover,
+.audio-selection-device:checked:hover,
+.power-item:checked:hover,
+.message .message-header .message-close-button:checked:hover,
+.message .message-header .message-expand-button:checked:hover,
+.message-notification-group .message-collapse-button:checked:hover,
+.calendar .calendar-month-header .pager-button:checked:hover,
+.quick-toggle-has-menu .quick-toggle-menu-button:checked:hover,
+.page-navigation-arrow:checked:hover,
+.message-media-control:checked:hover {
+    background-color: #3543a2;
+}
+
+.button:insensitive,
+.icon-button:insensitive,
+.notification-button:insensitive,
+.audio-selection-device:insensitive,
+.power-item:insensitive,
+.message .message-header .message-close-button:insensitive,
+.message .message-header .message-expand-button:insensitive,
+.message-notification-group .message-collapse-button:insensitive,
+.calendar .calendar-month-header .pager-button:insensitive,
+.quick-toggle-has-menu .quick-toggle-menu-button:insensitive,
+.page-navigation-arrow:insensitive,
+.message-media-control:insensitive {
+    background-color: #1c1c3c;
+    color: #737183;
+}
+
+/* Dialog buttons (the focused one is styled further down) */
+.modal-dialog .modal-dialog-button-box .modal-dialog-button {
+    background-color: #232449;
+    color: #ffffff;
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:hover {
+    background-color: #2d3059;
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:active,
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:active:hover,
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:active:focus {
+    background-color: #2f3b8d;
+}
+
+/* Flat buttons and calendar days: no fill until hovered */
+.button.flat,
+.icon-button.flat,
+.calendar .calendar-day,
+.calendar .calendar-day-heading,
+.calendar .calendar-month-header .calendar-month-label {
+    background-color: transparent;
+}
+
+.button.flat:hover,
+.icon-button.flat:hover,
+.calendar .calendar-day:hover,
+.calendar .calendar-day-heading:hover,
+.calendar .calendar-month-header .calendar-month-label:hover,
+.button.flat:focus:hover,
+.icon-button.flat:focus:hover,
+.calendar .calendar-day:focus:hover,
+.calendar .calendar-day-heading:focus:hover,
+.calendar .calendar-month-header .calendar-month-label:focus:hover {
+    background-color: #282a51;
+}
+
+.button.flat:focus,
+.icon-button.flat:focus,
+.calendar .calendar-day:focus,
+.calendar .calendar-day-heading:focus,
+.calendar .calendar-month-header .calendar-month-label:focus {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2px #6878c1;
+}
+
+.button.flat:active,
+.icon-button.flat:active,
+.calendar .calendar-day:active,
+.calendar .calendar-day-heading:active,
+.calendar .calendar-month-header .calendar-month-label:active,
+.button.flat:selected,
+.icon-button.flat:selected,
+.calendar .calendar-day:selected,
+.calendar .calendar-day-heading:selected,
+.calendar .calendar-month-header .calendar-month-label:selected,
+.button.flat:checked,
+.icon-button.flat:checked,
+.calendar .calendar-day:checked,
+.calendar .calendar-day-heading:checked,
+.calendar .calendar-month-header .calendar-month-label:checked,
+.button.flat:active:hover,
+.icon-button.flat:active:hover,
+.calendar .calendar-day:active:hover,
+.calendar .calendar-day-heading:active:hover,
+.calendar .calendar-month-header .calendar-month-label:active:hover,
+.button.flat:selected:hover,
+.icon-button.flat:selected:hover,
+.calendar .calendar-day:selected:hover,
+.calendar .calendar-day-heading:selected:hover,
+.calendar .calendar-month-header .calendar-month-label:selected:hover,
+.button.flat:checked:hover,
+.icon-button.flat:checked:hover,
+.calendar .calendar-day:checked:hover,
+.calendar .calendar-day-heading:checked:hover,
+.calendar .calendar-month-header .calendar-month-label:checked:hover {
+    background-color: #2f3b8d;
+}
+
+/* Default buttons ("Log Out", "Restart", "Unlock"...): the blue gradient */
+.button.default,
+.icon-button.default {
+    background-gradient-direction: horizontal;
+    background-gradient-start: #2939ed;
+    background-gradient-end: #4f6bff;
+    color: #ffffff;
+}
+
+.button.default:hover,
+.icon-button.default:hover,
+.button.default:focus:hover,
+.icon-button.default:focus:hover {
+    background-gradient-start: #3446f5;
+    background-gradient-end: #6680ff;
+}
+
+/* Cards in the calendar menu: notifications, events, world clocks, weather, today */
+.message,
+.events-button,
+.world-clocks-button,
+.weather-button,
+.datemenu-today-button {
+    background-color: #212245;
+    color: #ffffff;
+}
+
+.message:hover,
+.events-button:hover,
+.world-clocks-button:hover,
+.weather-button:hover,
+.datemenu-today-button:hover,
+.message:focus:hover,
+.events-button:focus:hover,
+.world-clocks-button:focus:hover,
+.weather-button:focus:hover,
+.datemenu-today-button:focus:hover {
+    background-color: #282a51;
+}
+
+.message:focus,
+.events-button:focus,
+.world-clocks-button:focus,
+.weather-button:focus,
+.datemenu-today-button:focus {
+    background-color: #212245;
+    box-shadow: inset 0 0 0 2px #6878c1;
+}
+
+.message:active,
+.events-button:active,
+.world-clocks-button:active,
+.weather-button:active,
+.datemenu-today-button:active,
+.message:active:hover,
+.events-button:active:hover,
+.world-clocks-button:active:hover,
+.weather-button:active:hover,
+.datemenu-today-button:active:hover {
+    background-color: #2c3683;
+}
+
+.calendar {
+    background-color: #1e1f41;
+}
+
+.message-list {
+    border-color: #27294f;
+}
+
+/* Quick settings: an expanded panel (Wi-Fi networks, sound outputs...) */
+.quick-toggle-menu {
+    background-color: #110f2c;
+    border-color: #27294f;
+}
+
+.quick-toggle-separator {
+    background-color: #383e6e;
+}
+
+/* Text fields: dark indigo with a light blue edge, brighter when focused */
+StEntry,
+.app-folder-dialog .folder-name-container .folder-name-entry {
+    background-color: #110f2c;
+    border-color: #383e6e;
+    color: #ffffff;
+}
+
+StEntry:hover,
+.app-folder-dialog .folder-name-container .folder-name-entry:hover {
+    background-color: #100e2b;
+}
+
+StEntry:focus,
+.app-folder-dialog .folder-name-container .folder-name-entry:focus {
+    background-color: #100e2b;
+    border-color: #8ba4ff;
+    box-shadow: inset 0 0 0 2px #6878c1;
+}
+
+/* Switches when off */
+.toggle-switch {
+    background-color: #2d3059;
+}
+
+.toggle-switch:hover {
+    background-color: #363c6a;
+}
+
+/* Popups without the blur (the blurred ones above are see-through): solid indigo */
+.popup-menu-content,
+.candidate-popup-content,
+.modal-dialog,
+.switcher-list,
+.workspace-switcher,
+.osd-window,
+.resize-popup {
+    background-color: #151330;
+    border-color: #2f335e;
+    color: #ffffff;
+}
+
+.separator,
+.popup-separator-menu-item-separator {
+    background-color: #2d3059;
+}
+
+/* Workspace popup (keyboard switching): light blue dots, the target solid */
+.ws-switcher-indicator {
+    background-color: #4a548d;
+}
+
+.ws-switcher-indicator:active {
+    background-color: #8ba4ff;
+}
+
+/* Overview: window close buttons, app grid and search results in blue tints */
+.window-close {
+    background-color: #151330;
+    color: #ffffff;
+}
+
+.window-close:hover {
+    background-color: #2939ed;
+}
+
+.window-close:active {
+    background-color: #3446f5;
+}
+
+.overview-tile:hover,
+.grid-search-result:hover,
+.app-folder:hover,
+.list-search-result:hover,
+.search-provider-icon:hover {
+    background-color: #282a51;
+}
+
+.overview-tile:focus,
+.grid-search-result:focus,
+.app-folder:focus,
+.list-search-result:focus,
+.search-provider-icon:focus,
+.overview-tile:highlighted,
+.grid-search-result:highlighted,
+.app-folder:highlighted,
+.list-search-result:highlighted,
+.search-provider-icon:highlighted,
+.overview-tile:selected,
+.grid-search-result:selected,
+.app-folder:selected,
+.list-search-result:selected,
+.search-provider-icon:selected,
+.overview-tile:checked,
+.grid-search-result:checked,
+.app-folder:checked,
+.list-search-result:checked,
+.search-provider-icon:checked {
+    background-color: #2f335e;
+}
+
+.overview-tile:active,
+.grid-search-result:active,
+.app-folder:active,
+.list-search-result:active,
+.search-provider-icon:active,
+.overview-tile:focus:hover,
+.grid-search-result:focus:hover,
+.app-folder:focus:hover,
+.list-search-result:focus:hover,
+.search-provider-icon:focus:hover,
+.overview-tile:highlighted:hover,
+.grid-search-result:highlighted:hover,
+.app-folder:highlighted:hover,
+.list-search-result:highlighted:hover,
+.search-provider-icon:highlighted:hover,
+.overview-tile:selected:hover,
+.grid-search-result:selected:hover,
+.app-folder:selected:hover,
+.list-search-result:selected:hover,
+.search-provider-icon:selected:hover,
+.overview-tile:checked:hover,
+.grid-search-result:checked:hover,
+.app-folder:checked:hover,
+.list-search-result:checked:hover,
+.search-provider-icon:checked:hover {
+    background-color: #2c3683;
+}
+
+.page-indicator .page-indicator-icon {
+    background-color: #8ba4ff;
+}
+
+/* ==============================================================================
+   Quick settings and levels
+   ============================================================================== */
+
+/* Toggles that are on: the blue gradient, the arrow half in the gradient's
+   end colour so the pill reads as one piece. */
+.quick-toggle:checked,
+.quick-toggle:checked:hover,
+.quick-toggle:focus:checked,
+.quick-toggle:focus:hover:checked {
+    background-gradient-direction: horizontal;
+    background-gradient-start: #2939ed;
+    background-gradient-end: #4f6bff;
+    color: #ffffff;
+}
+
+.quick-toggle:checked:hover,
+.quick-toggle:focus:hover:checked {
+    background-gradient-start: #3446f5;
+    background-gradient-end: #6680ff;
+}
+
+.quick-toggle-has-menu .quick-toggle-menu-button:checked {
+    background-color: #4f6bff;
+    color: #ffffff;
+}
+
+.quick-toggle-has-menu .quick-toggle-menu-button:checked:hover {
+    background-color: #6680ff;
+}
+
+.toggle-switch:checked,
+.toggle-switch:checked:hover {
+    background: #2939ed;
+    color: #ffffff;
+}
+
+/* Volume, brightness and OSD levels: the blue gradient on a thicker track.
+   The gnome++ extension paints the gradient from the two -gnomeplusplus-
+   colours; the solid colour is the fallback without it. */
+/* A quick settings slider row keeps the focus after a drag: the same tint
+   and ring as other focused buttons instead of Yaru's grey. */
+.quick-slider .slider-bin:focus {
+    background-color: #232449;
+    box-shadow: inset 0 0 0 2px #6878c1 !important;
+    color: #ffffff;
+}
+
+.quick-slider .slider-bin:focus:hover {
+    background-color: #2d3059;
+}
+
+.slider,
+.osd-window .level {
+    -barlevel-active-background-color: #4f6bff;
+    -barlevel-background-color: #312f49;
+    -gnomeplusplus-gradient-start: #2939ed;
+    -gnomeplusplus-gradient-end: #4f6bff;
+}
+
+/* ==============================================================================
+   Calendar, switchers, overview, dialogs
+   ============================================================================== */
+
+/* Today in the blue gradient, with a glow. */
+.calendar .calendar-day.calendar-today,
+.calendar .calendar-day.calendar-today:hover,
+.calendar .calendar-day.calendar-today:focus,
+.calendar .calendar-day.calendar-today:selected {
+    background-gradient-direction: horizontal;
+    background-gradient-start: #2939ed;
+    background-gradient-end: #4f6bff;
+    box-shadow: 0 0 8px 0 rgba(64, 87, 248, 0.55);
+    color: #ffffff;
+}
+
+/* Alt+Tab: the chosen app on a blue tint with a light blue rim. */
+.switcher-list .item-box:selected,
+.switcher-list .item-box:highlighted,
+.switcher-list .item-box:checked,
+.switcher-list .item-box:selected:hover,
+.switcher-list .item-box:highlighted:hover {
+    background-color: #1e225c;
+    box-shadow: inset 0 0 0 2px #5c6aac;
+}
+
+/* Overview: a light blue frame around the current workspace's thumbnail. */
+.workspace-thumbnail-indicator {
+    border-color: #8ba4ff;
+}
+
+/* Dialog buttons: the focused one (the default when a dialog opens) in the
+   blue gradient. */
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:focus,
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:focus:hover {
+    background-gradient-direction: horizontal;
+    background-gradient-start: #2939ed;
+    background-gradient-end: #4f6bff;
+    color: #ffffff;
+}
+
+/* The overview and app grid: the window indigo, a step lighter than the
+   top bar. */
+#overviewGroup {
+    background-color: #151330;
+}
+
+/* The overview search field and an app folder's name field: one light blue
+   edge when focused. Yaru draws its own focus ring with !important, which
+   would show inside this edge as a second ring, so this one needs it too. */
+.search-entry {
+    background-color: #1c1a37;
+    color: #ffffff;
+}
+
+.search-entry:hover {
+    background-color: #262441;
+}
+
+.search-entry:focus,
+.search-entry:focus:hover,
+.app-folder-dialog .folder-name-container .folder-name-entry:focus,
+.app-folder-dialog .folder-name-container .folder-name-entry:focus:hover {
+    background-color: #110f2c;
+    border-color: #8ba4ff;
+    box-shadow: inset 0 0 0 1px #8ba4ff !important;
+    color: #ffffff;
+}
+
+.search-entry StLabel.hint-text,
+.app-folder-dialog .folder-name-container .folder-name-entry StLabel.hint-text {
+    color: #8b93c4;
+}
+
+/* Search result groups and an open app folder: a step lighter again, so they
+   stand out from the overview. */
+.search-section-content,
+.app-folder-dialog {
+    background-color: #1c1a37;
+}
+
+/* Overview workspace thumbnails: the search field's indigo, so they stand
+   out from the overview's background. */
+.workspace-thumbnails .workspace-thumbnail {
+    background-color: #1c1a37;
+}
+
+.app-folder {
+    background-color: #1c1a37;
+}
+
+/* ==============================================================================
+   Screenshot tool: solid indigo panel, blue for the chosen mode and type, a
+   light blue capture ring and selection. The shades over the screen stay
+   see-through, or they would hide what is being captured; recording keeps
+   its red capture button.
+   ============================================================================== */
+
+.screenshot-ui-panel {
+    background-color: #151330;
+    border-color: #383e6e;
+    color: #ffffff;
+}
+
+.screenshot-ui-type-button,
+.screenshot-ui-show-pointer-button {
+    background-color: #1c1a37;
+    color: #ffffff;
+}
+
+.screenshot-ui-type-button:hover,
+.screenshot-ui-show-pointer-button:hover,
+.screenshot-ui-type-button:focus:hover,
+.screenshot-ui-show-pointer-button:focus:hover {
+    background-color: #262441;
+}
+
+.screenshot-ui-type-button:focus,
+.screenshot-ui-show-pointer-button:focus {
+    background-color: #1c1a37;
+    box-shadow: inset 0 0 0 2px #8ba4ff !important;
+}
+
+.screenshot-ui-type-button:checked,
+.screenshot-ui-show-pointer-button:checked,
+.screenshot-ui-type-button:active,
+.screenshot-ui-show-pointer-button:active,
+.screenshot-ui-type-button:active:focus,
+.screenshot-ui-show-pointer-button:active:focus {
+    background-color: #2939ed;
+    color: #ffffff;
+}
+
+.screenshot-ui-type-button:checked:hover,
+.screenshot-ui-show-pointer-button:checked:hover,
+.screenshot-ui-type-button:checked:active,
+.screenshot-ui-show-pointer-button:checked:active,
+.screenshot-ui-type-button:active:hover,
+.screenshot-ui-show-pointer-button:active:hover {
+    background-color: #3446f5;
+}
+
+.screenshot-ui-type-button:insensitive,
+.screenshot-ui-show-pointer-button:insensitive {
+    background-color: #151330;
+    color: #6b6a8a;
+}
+
+/* Screenshot / screencast switch */
+.screenshot-ui-shot-cast-container {
+    background-color: #1c1a37;
+}
+
+.screenshot-ui-shot-cast-button:hover,
+.screenshot-ui-shot-cast-button:focus {
+    background-color: #262441;
+}
+
+.screenshot-ui-shot-cast-button:active {
+    background-color: #3446f5;
+}
+
+.screenshot-ui-shot-cast-button:checked {
+    background-color: #2939ed;
+    color: #ffffff;
+}
+
+.screenshot-ui-shot-cast-button:insensitive {
+    color: #6b6a8a;
+}
+
+/* Capture button: a light blue ring around a white circle, blue when pressed */
+.screenshot-ui-capture-button {
+    border-color: #8ba4ff;
+}
+
+.screenshot-ui-capture-button:hover .screenshot-ui-capture-button-circle,
+.screenshot-ui-capture-button:focus .screenshot-ui-capture-button-circle {
+    background-color: #8ba4ff;
+}
+
+.screenshot-ui-capture-button:active .screenshot-ui-capture-button-circle {
+    background-color: #2939ed;
+}
+
+/* Area, window and screen selection */
+.screenshot-ui-area-selector .screenshot-ui-area-indicator-selection,
+.screenshot-ui-screen-selector:checked {
+    border-color: #8ba4ff;
+}
+
+.screenshot-ui-area-selector-handle {
+    background-color: #8ba4ff;
+}
+
+.screenshot-ui-window-selector {
+    background-color: #0e0c29;
+}
+
+.screenshot-ui-window-selector-window:hover .screenshot-ui-window-selector-window-border {
+    border-color: #4f6bff;
+}
+
+.screenshot-ui-window-selector-window:checked .screenshot-ui-window-selector-window-border {
+    background-color: transparent;
+    border-color: #2939ed;
+}
+
+.screenshot-ui-window-selector-window:checked .screenshot-ui-window-selector-check {
+    background-color: #2939ed;
+    color: #ffffff;
+}
+
+/* Close button and tooltips */
+.screenshot-ui-close-button {
+    background-color: #1c1a37;
+    color: #ffffff;
+}
+
+.screenshot-ui-close-button:hover {
+    background-color: #2939ed;
+}
+
+.screenshot-ui-close-button:active {
+    background-color: #3446f5;
+}
+
+.screenshot-ui-tooltip {
+    background-color: #151330;
+    border-color: #383e6e;
+    color: #ffffff;
+}

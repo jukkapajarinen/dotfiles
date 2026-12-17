@@ -1,0 +1,469 @@
+/* ##############################################################################
+   GTK 4 / libadwaita theme (Settings, Files and other GNOME apps)
+   Linked as ~/.config/gtk-4.0/gtk.css by INSTALL.sh and the gnome++ "Dotfiles
+   Theme" toggle; apps read it when they start. The same indigo layers as VS
+   Code, the terminal and the shell (gnome++/theme.css): content #0e0c29,
+   window, sidebars and header bars #151330, cards, popovers and dialogs
+   #1c1a37, lines #262441. Anything switched on or chosen gets the wallpaper's
+   blue gradient (#2939ed → #4f6bff), with #8ba4ff for accent text, links and
+   focus rings. Status colours come from the terminal palette.
+   Dark style only: in light style apps keep Yaru's look.
+   ############################################################################## */
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        /* Window and content */
+        --window-bg-color: #151330;
+        --window-fg-color: #ffffff;
+        --view-bg-color: #0e0c29;
+        --view-fg-color: #ffffff;
+
+        /* Header bars */
+        --headerbar-bg-color: #151330;
+        --headerbar-fg-color: #ffffff;
+        --headerbar-backdrop-color: #151330;
+        --headerbar-border-color: #262441;
+        --headerbar-shade-color: rgba(5, 4, 20, 0.36);
+        --headerbar-darker-shade-color: rgba(5, 4, 20, 0.9);
+
+        /* Sidebars (Settings' page list, Files' places) */
+        --sidebar-bg-color: #151330;
+        --sidebar-fg-color: #ffffff;
+        --sidebar-backdrop-color: #151330;
+        --sidebar-border-color: #262441;
+        --sidebar-shade-color: rgba(5, 4, 20, 0.25);
+        --secondary-sidebar-bg-color: #110f2c;
+        --secondary-sidebar-fg-color: #ffffff;
+        --secondary-sidebar-backdrop-color: #110f2c;
+        --secondary-sidebar-border-color: #262441;
+        --secondary-sidebar-shade-color: rgba(5, 4, 20, 0.25);
+
+        /* Boxed lists and cards */
+        --card-bg-color: #1c1a37;
+        --card-fg-color: #ffffff;
+        --card-shade-color: rgba(5, 4, 20, 0.36);
+        --thumbnail-bg-color: #1c1a37;
+        --thumbnail-fg-color: #ffffff;
+
+        /* Dialogs and popovers */
+        --dialog-bg-color: #1c1a37;
+        --dialog-fg-color: #ffffff;
+        --popover-bg-color: #1c1a37;
+        --popover-fg-color: #ffffff;
+        --popover-shade-color: rgba(5, 4, 20, 0.25);
+
+        /* Shades: what dims a window behind a dialog (doubled for that) and
+           edges shadows. Indigo-black, not Yaru's grey, so the window behind
+           a dialog stays indigo. */
+        --shade-color: rgba(5, 4, 20, 0.3);
+        --scrollbar-outline-color: rgba(5, 4, 20, 0.95);
+
+        /* Lines between and around things: indigo, not grey */
+        --border-color: #2f2d4f;
+
+        /* Tab overview, and the selected item of a toggle group */
+        --overview-bg-color: #151330;
+        --overview-fg-color: #ffffff;
+        --active-toggle-bg-color: #2939ed;
+        --active-toggle-fg-color: #ffffff;
+
+        /* Accent: the wallpaper blue, a lighter blue for accent text. Yaru
+           sets its own copies of these, so those too. */
+        --accent-bg-color: #2939ed;
+        --accent-fg-color: #ffffff;
+        --accent-color: #8ba4ff;
+        --accent-blue: #4f6bff;
+        --yaru-accent-bg-color: #2939ed;
+        --yaru-accent-color: #8ba4ff;
+        --yaru-link-color: #8ba4ff;
+        --yaru-link-visited-color: #b9a8ff;
+
+        /* Status colours: the terminal palette's red, green and yellow */
+        --destructive-bg-color: #e5303f;
+        --destructive-fg-color: #ffffff;
+        --destructive-color: #ff6b77;
+        --error-bg-color: #e5303f;
+        --error-fg-color: #ffffff;
+        --error-color: #ff6b77;
+        --success-bg-color: #00a447;
+        --success-fg-color: #ffffff;
+        --success-color: #00f968;
+        --warning-bg-color: #c9a100;
+        --warning-fg-color: rgba(0, 0, 0, 0.8);
+        --warning-color: #ffd945;
+    }
+
+    /* The same for widgets that use the older named colours */
+    @define-color window_bg_color #151330;
+    @define-color window_fg_color #ffffff;
+    @define-color view_bg_color #0e0c29;
+    @define-color view_fg_color #ffffff;
+    @define-color headerbar_bg_color #151330;
+    @define-color headerbar_fg_color #ffffff;
+    @define-color card_bg_color #1c1a37;
+    @define-color card_fg_color #ffffff;
+    @define-color popover_bg_color #1c1a37;
+    @define-color popover_fg_color #ffffff;
+    @define-color dialog_bg_color #1c1a37;
+    @define-color dialog_fg_color #ffffff;
+    @define-color accent_bg_color #2939ed;
+    @define-color accent_fg_color #ffffff;
+    @define-color accent_color #8ba4ff;
+    @define-color destructive_bg_color #e5303f;
+    @define-color success_bg_color #00a447;
+    @define-color warning_bg_color #c9a100;
+    @define-color error_bg_color #e5303f;
+    @define-color borders #2f2d4f;
+
+    /* ==========================================================================
+       Blue gradient for anything switched on or chosen
+       ========================================================================== */
+
+    /* Main action buttons ("Install", "Connect", "Save") */
+    button.suggested-action,
+    button.suggested-action:checked,
+    switch:checked,
+    check:checked,
+    check:indeterminate,
+    radio:checked,
+    radio:indeterminate,
+    scale > trough > highlight,
+    progressbar > trough > progress,
+    levelbar > trough > block.filled,
+    calendar > grid > label.day-number:selected,
+    toggle-group > toggle:checked,
+    .linked > button:checked,
+    stackswitcher > button:checked {
+        background-color: #2939ed;
+        background-image: linear-gradient(to right, #2939ed, #4f6bff);
+        color: #ffffff;
+    }
+
+    button.suggested-action:hover,
+    switch:checked:hover,
+    check:checked:hover,
+    check:indeterminate:hover,
+    radio:checked:hover,
+    radio:indeterminate:hover,
+    toggle-group > toggle:checked:hover,
+    .linked > button:checked:hover,
+    stackswitcher > button:checked:hover {
+        background-image: linear-gradient(to right, #3446f5, #6680ff);
+    }
+
+    button.suggested-action:active,
+    switch:checked:active,
+    check:checked:active,
+    radio:checked:active,
+    toggle-group > toggle:checked:active {
+        background-image: linear-gradient(to right, #2232c9, #4057e0);
+    }
+
+    /* Red gradient for buttons that delete or remove */
+    button.destructive-action,
+    button.destructive-action:checked {
+        background-color: #e5303f;
+        background-image: linear-gradient(to right, #d42536, #ff3f4f);
+        color: #ffffff;
+    }
+
+    button.destructive-action:hover {
+        background-image: linear-gradient(to right, #e5303f, #ff5a68);
+    }
+
+    /* Switches: an indigo track when off, a white knob either way */
+    switch {
+        background-color: #2f2d4f;
+    }
+
+    switch:hover {
+        background-color: #3a3860;
+    }
+
+    switch > slider {
+        background-color: #ffffff;
+    }
+
+    /* Slider and progress tracks: indigo rather than grey */
+    scale > trough,
+    progressbar > trough,
+    levelbar > trough > block.empty {
+        background-color: #2f2d4f;
+    }
+
+    scale > trough > slider {
+        background-color: #ffffff;
+    }
+
+    /* Check boxes and radio buttons when off: an indigo rim */
+    check,
+    radio {
+        box-shadow: inset 0 0 0 2px #45437a;
+    }
+
+    check:checked,
+    check:indeterminate,
+    radio:checked,
+    radio:indeterminate {
+        box-shadow: none;
+    }
+
+    /* ==========================================================================
+       Buttons, entries and other controls
+       ========================================================================== */
+
+    /* Plain buttons: a solid indigo fill, a lighter one on hover */
+    button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(:checked),
+    spinbutton > button,
+    dropdown > button,
+    combobox > box > button,
+    menubutton:not(.flat) > button {
+        background-color: #262449;
+    }
+
+    button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(:checked):hover {
+        background-color: #302e5a;
+    }
+
+    button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(:checked):active {
+        background-color: #3a3a72;
+    }
+
+    /* Flat buttons (header bar icons and such): the same tints on hover */
+    button.flat:hover,
+    headerbar button:not(.suggested-action):not(.destructive-action):hover {
+        background-color: #262449;
+    }
+
+    button.flat:active,
+    button.flat:checked,
+    headerbar button:not(.suggested-action):not(.destructive-action):checked {
+        background-color: #302e5a;
+    }
+
+    /* Text entries and search fields: the content indigo, a blue ring while
+       typing */
+    entry,
+    spinbutton,
+    searchbar > revealer > box entry,
+    .search-entry {
+        background-color: #0e0c29;
+        box-shadow: inset 0 0 0 1px #2f2d4f;
+    }
+
+    entry:focus-within,
+    spinbutton:focus-within {
+        background-color: #0e0c29;
+        box-shadow: inset 0 0 0 1px #4f6bff;
+        outline-color: rgba(139, 164, 255, 0.5);
+    }
+
+    /* Focus rings: light blue */
+    *:focus-visible {
+        outline-color: rgba(139, 164, 255, 0.6);
+    }
+
+    /* Text cursor in the accent blue */
+    text,
+    textview > text,
+    entry > text {
+        caret-color: #8ba4ff;
+    }
+
+    /* Selected text: a blue wash */
+    selection,
+    text selection:focus-within,
+    entry > text > selection {
+        background-color: rgba(64, 87, 248, 0.45);
+        color: #ffffff;
+    }
+
+    /* Links */
+    link,
+    button.link {
+        color: #8ba4ff;
+    }
+
+    link:visited,
+    button.link:visited {
+        color: #b9a8ff;
+    }
+
+    /* ==========================================================================
+       Lists, sidebars and views
+       ========================================================================== */
+
+    /* Rows: an indigo tint on hover, a blue one when selected */
+    row.activatable:hover,
+    .boxed-list > row.activatable:hover,
+    list > row.activatable:hover {
+        background-color: #262449;
+    }
+
+    row.activatable:active {
+        background-color: #302e5a;
+    }
+
+    row:selected,
+    listview > row:selected,
+    gridview > child:selected,
+    columnview > listview > row:selected,
+    flowbox > flowboxchild:selected {
+        background-color: rgba(64, 87, 248, 0.35);
+        color: #ffffff;
+    }
+
+    row:selected:hover,
+    gridview > child:selected:hover {
+        background-color: rgba(64, 87, 248, 0.45);
+    }
+
+    /* Sidebar pages (Settings, Files' places): the current one in the blue
+       gradient, like the shell's current workspace */
+    .navigation-sidebar > row:selected,
+    .navigation-sidebar > row:selected:hover,
+    placessidebar row:selected,
+    stacksidebar row:selected {
+        background-color: #2939ed;
+        background-image: linear-gradient(to right, #2939ed, #4f6bff);
+        color: #ffffff;
+    }
+
+    .navigation-sidebar > row:hover:not(:selected),
+    placessidebar row:hover:not(:selected) {
+        background-color: #232149;
+    }
+
+    /* Separators and frames: indigo lines */
+    separator {
+        background-color: #262441;
+    }
+
+    frame > border,
+    .frame,
+    scrolledwindow.frame,
+    .card,
+    .boxed-list {
+        border-color: #2f2d4f;
+    }
+
+    /* Column view headers (Files' list view) */
+    columnview > header > button,
+    treeview.view > header > button {
+        background-color: #151330;
+        color: rgba(255, 255, 255, 0.75);
+    }
+
+    columnview > header > button:hover {
+        background-color: #1c1a37;
+    }
+
+    /* Scrollbars: indigo handles */
+    scrollbar > range > trough > slider {
+        background-color: #45437a;
+    }
+
+    scrollbar > range > trough > slider:hover {
+        background-color: #5a58a0;
+    }
+
+    scrollbar > range > trough > slider:active {
+        background-color: #4f6bff;
+    }
+
+    /* ==========================================================================
+       Tabs, menus, tooltips and notices
+       ========================================================================== */
+
+    /* Tabs (Files, Text Editor, Console): the current one lifted, with a blue
+       underline */
+    tabbar tab:selected,
+    notebook > header > tabs > tab:checked {
+        background-color: #1c1a37;
+        box-shadow: inset 0 -2px #4f6bff;
+    }
+
+    tabbar tab:hover:not(:selected),
+    notebook > header > tabs > tab:hover:not(:checked) {
+        background-color: #1a1836;
+    }
+
+    notebook > header {
+        background-color: #110f2c;
+    }
+
+    notebook > stack:not(:only-child) {
+        background-color: #0e0c29;
+    }
+
+    /* Menus and popovers: indigo hover, the blue wash while pressed */
+    popover.menu modelbutton:hover,
+    popover.menu modelbutton:selected,
+    popover > contents > list > row:hover,
+    menu menuitem:hover {
+        background-color: #2a2856;
+    }
+
+    popover.menu modelbutton:active {
+        background-color: rgba(64, 87, 248, 0.45);
+    }
+
+    popover > contents,
+    popover > arrow {
+        border-color: #2f2d4f;
+    }
+
+    /* Tooltips: solid indigo with a light rim */
+    tooltip,
+    tooltip.background {
+        background-color: #1c1a37;
+        color: #ffffff;
+        border: 1px solid #2f335e;
+        box-shadow: none;
+    }
+
+    /* Toasts ("File deleted" and such) */
+    toast {
+        background-color: #262449;
+        color: #ffffff;
+    }
+
+    /* Banners across the top of a page */
+    banner > revealer > widget {
+        background-color: rgba(64, 87, 248, 0.25);
+    }
+
+    /* Info bars and other notices */
+    infobar.info > revealer > box {
+        background-color: rgba(64, 87, 248, 0.25);
+    }
+
+    /* Placeholder pages ("No results", empty folders): a soft blue icon */
+    statuspage > scrolledwindow > viewport > box > image {
+        color: rgba(139, 164, 255, 0.5);
+    }
+
+    /* Calendars (date pickers) */
+    calendar > grid > label.today {
+        box-shadow: inset 0 -2px #4f6bff;
+    }
+
+    /* Window shadows: indigo-black, not grey */
+    window.csd {
+        box-shadow: 0 1px 3px 3px transparent, 0 2px 14px 5px rgba(5, 4, 20, 0.5), 0 0 0 1px rgba(5, 4, 20, 0.8);
+    }
+
+    window.csd:backdrop {
+        box-shadow: 0 1px 3px 3px transparent, 0 2px 6px 2px rgba(5, 4, 20, 0.35), 0 0 0 1px rgba(5, 4, 20, 0.7);
+    }
+
+    window.maximized,
+    window.fullscreen,
+    window.tiled,
+    window.tiled-top,
+    window.tiled-left,
+    window.tiled-right,
+    window.tiled-bottom {
+        box-shadow: none;
+    }
+}

@@ -1,5 +1,9 @@
-/* i3-style workspace buttons: slightly rounded boxes with bold text, dimmed
-   on empty workspaces. The current one is white with text in the top bar's
+/* Gnome++ layout and neutral colours. The dotfiles theme
+   (theme.css, loaded by the extension after this file) colours
+   these and the rest of the shell in the terminal palette.
+
+   i3-style workspace buttons: slightly rounded boxes with bold white
+   text. The current one is white with text in the top bar's
    colour. Hover and press use the same white overlays as Yaru's own top bar buttons. */
 .gnomeplusplus-workspaces {
     spacing: 2px;
@@ -8,13 +12,13 @@
 
 .gnomeplusplus-workspace {
     transition-duration: 150ms;
-    /* Square: the 2.64em top bar minus 0.25em above and below. */
-    width: 2.14em;
-    margin: 0.25em 0;
+    /* Square: the 2.9em top bar minus 0.45em above and below. */
+    width: 2em;
+    margin: 0.45em 0;
     border-radius: 4px;
     background-color: rgba(255, 255, 255, 0.06);
     box-shadow: inset 0 0 0 100px transparent;
-    color: rgba(255, 255, 255, 0.5);
+    color: #ffffff;
     font-weight: bold;
 }
 
@@ -31,13 +35,8 @@
     color: #151330;
 }
 
-/* A workspace other than the current one that has windows. */
-.gnomeplusplus-workspace.gnomeplusplus-occupied {
-    color: #ffffff;
-}
-
 /* App grid button and launchers right of the workspaces, same boxes without
-   the accent and 20% bigger than the workspace boxes. */
+   the accent, with 24px icons. */
 .gnomeplusplus-apps {
     spacing: 2px;
     padding: 0 4px 0 8px;
@@ -46,7 +45,7 @@
 .gnomeplusplus-app {
     transition-duration: 150ms;
     padding: 0 6px;
-    margin: 5px 0;
+    margin: 0.45em 0;
     border-radius: 5px;
     background-color: transparent;
 }
@@ -61,19 +60,32 @@
 
 /* Where a dragged app would land, as wide as a launcher. */
 .gnomeplusplus-app-placeholder {
-    width: 31px;
-    margin: 5px 0;
+    width: 36px;
+    margin: 0.45em 0;
     border-radius: 5px;
     background-color: rgba(255, 255, 255, 0.17);
 }
 
 .gnomeplusplus-app-icon {
-    icon-size: 19px;
+    icon-size: 24px;
 }
 
-/* Top bar 20% taller than Yaru's 2.2em. */
+/* Top bar about a third taller than Yaru's 2.2em. */
 #panel {
-    height: 2.64em;
+    height: 2.9em;
+}
+
+/* Top bar clock: steady digits and a little less weight than the rest. */
+#panel .clock {
+    font-feature-settings: "tnum";
+    font-weight: 600;
+}
+
+/* Room above and below every top bar button: with Yaru's 3px transparent
+   border, 0.45em in all, the same as the workspace buttons and launchers. */
+#panel .panel-button {
+    margin-top: 0.22em;
+    margin-bottom: 0.22em;
 }
 
 /* An empty 1px strip at the left end of the top bar: the pointer lands there
@@ -81,26 +93,6 @@
    clicks on it to open the app grid. */
 #panelLeft {
     margin-left: 1px;
-}
-
-/* Top bar: the terminal palette's background and foreground colours, opaque.
-   Yaru forces a solid top bar colour with !important, so this needs it too. */
-#panel,
-#panel:overview {
-    background-color: #0e0c29 !important;
-}
-
-/* A line along the bottom of the top bar, in the window borders' blue. */
-#panel,
-#panel:overview {
-    border-bottom: 1px solid rgba(0, 160, 228, 0.35);
-}
-
-#panel .panel-button,
-#panel .panel-button.clock-display,
-#panel:overview .panel-button,
-#panel:overview .panel-button.clock-display {
-    color: #ffffff;
 }
 
 /* Blurred popups: dark grey, see-through so the blur shows. Top bar menus
@@ -250,9 +242,9 @@
     border-radius: 12px;
 }
 
-/* Around windows in default mode: the terminal palette's blue (Color4), faint. */
+/* Around windows in default mode: a faint line. */
 .gnomeplusplus-window-border {
-    border: 1px solid rgba(0, 160, 228, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     /* The apps' 15px corners plus the border's own width. */
     border-radius: 16px 16px 0 0;
 }
@@ -274,7 +266,7 @@
 }
 
 /* Top bar stopwatches: digits of equal width so the time doesn't jiggle. An
-   unused one is dimmed, a running one is the lightened accent blue. */
+   unused one is dimmed, a running one is the lightened accent colour. */
 .gnomeplusplus-stopwatch {
     font-feature-settings: "tnum";
 }
@@ -303,4 +295,29 @@
 .gnomeplusplus-stopwatch-clear {
     padding: 2px 10px;
     font-size: 0.9em;
+}
+
+/* Shapes and sizes the theme colours in. Kept here so nothing changes size
+   when the theme is switched on or off: edges where Yaru has none (see-through
+   until the theme colours them), thicker level bars, a bolder today in the
+   calendar, rounder corners for the overview's current workspace frame. */
+.modal-dialog,
+.notification-banner,
+.app-folder-dialog,
+.quick-toggle-menu,
+StEntry {
+    border: 1px solid transparent;
+}
+
+.slider,
+.osd-window .level {
+    -barlevel-height: 6px;
+}
+
+.calendar .calendar-day.calendar-today {
+    font-weight: 800;
+}
+
+.workspace-thumbnail-indicator {
+    border-radius: 10px;
 }
