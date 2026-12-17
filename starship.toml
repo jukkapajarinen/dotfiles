@@ -2,7 +2,7 @@
 # Starship configuration
 # ##############################################################################
 
-format = "$username$sudo$directory$git_branch$git_status$git_state$package$cmd_duration[\\$](green bold) "
+format = "$username$sudo$directory$git_branch$git_status$git_state$package$cmd_duration$jobs$character"
 scan_timeout = 10
 add_newline = false
 command_timeout = 5000 
@@ -43,6 +43,15 @@ style = "yellow bold"
 format = "took [$duration]($style) "
 show_milliseconds = true
 min_time = 1
+
+[character]
+success_symbol = "[\\$](green bold)"
+error_symbol = "[\\$](red bold)"
+
+[jobs]
+style = "purple bold"
+format = "with [$symbol$number]($style) "
+symbol = "✦"
 
 [sudo]
 style = 'green bold'

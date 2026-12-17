@@ -22,6 +22,105 @@ set autoindent
 set termguicolors
 syntax enable
 
+" Visual aids: whitespace markers, thin split lines, ruler at textwidth
+if !has("nvim")
+  set encoding=utf-8
+endif
+set scrolloff=5
+set sidescrolloff=5
+set colorcolumn=+1
+set list
+set listchars=tab:→\ ,trail:·,nbsp:␣,extends:›,precedes:‹
+let &fillchars = "vert:│,fold:─,eob: "
+let &showbreak = "↪ "
+set breakindent
+set wildmenu
+" Info bar on top (tabline), bottom row left for the : command line only.
+" Horizontal splits still get a statusline between windows.
+set showtabline=2
+set laststatus=0
+set noshowmode
+set ttimeout
+set ttimeoutlen=10
+set noruler
+if exists("+showcmdloc")
+  set showcmd
+  set showcmdloc=tabline
+endif
+
+" Bar cursor in insert mode, underline in replace mode (Neovim does this itself)
+if !has("nvim")
+  let &t_SI = "\e[6 q"
+  let &t_SR = "\e[4 q"
+  let &t_EI = "\e[2 q"
+endif
+
+" Top bar: coloured mode pill, file, flags | tabs | filetype, encoding, position
+let s:stl_modes = {
+      \ "n": ["NORMAL", "StlNormal"],
+      \ "i": ["INSERT", "StlInsert"],
+      \ "t": ["TERMINAL", "StlInsert"],
+      \ "R": ["REPLACE", "StlReplace"],
+      \ "v": ["VISUAL", "StlVisual"],
+      \ "V": ["V-LINE", "StlVisual"],
+      \ "\<C-v>": ["V-BLOCK", "StlVisual"],
+      \ "s": ["SELECT", "StlVisual"],
+      \ "S": ["S-LINE", "StlVisual"],
+      \ "\<C-s>": ["S-BLOCK", "StlVisual"],
+      \ "c": ["COMMAND", "StlCommand"],
+      \ }
+
+function! DotfilesStatusLine() abort
+  if get(g:, "statusline_winid", win_getid()) != win_getid()
+    return "%#StlMeta# %<%f %m%r%="
+  endif
+  let [l:name, l:group] = get(s:stl_modes, mode()[0], ["NORMAL", "StlNormal"])
+  return "%#" . l:group . "# %<%f %m%r%="
+endfunction
+set statusline=%!DotfilesStatusLine()
+
+function! DotfilesTabLine() abort
+  let [l:name, l:group] = get(s:stl_modes, mode()[0], ["NORMAL", "StlNormal"])
+  let l:hl = "%#" . l:group . "#"
+  let l:tabs = ""
+  if tabpagenr("$") > 1
+    for l:t in range(1, tabpagenr("$"))
+      let l:tabs .= (l:t == tabpagenr() ? "%#StlFile#" : l:hl) . "%" . l:t . "T " . l:t . " "
+    endfor
+    let l:tabs .= "%T" . l:hl
+  endif
+  return l:hl . " " . l:name . " │ %<%{expand('%:~:.') != '' ? expand('%:~:.') : '[No Name]'} "
+        \ . "%{&modified ? '[+] ' : ''}%{&readonly ? '[RO] ' : ''}"
+        \ . "%=%S " . l:tabs
+        \ . " %{&filetype != '' ? &filetype : 'text'} │ %{&fenc != '' ? &fenc : &enc} │ %{&ff} │ "
+        \ . "%{line('.')}:%{col('.')} %{line('.') * 100 / line('$')}%% "
+endfunction
+set tabline=%!DotfilesTabLine()
+
+" The : command line row takes the current mode colour, like the top bar
+function! DotfilesMsgArea() abort
+  let [l:name, l:group] = get(s:stl_modes, mode()[0], ["NORMAL", "StlNormal"])
+  execute "highlight! link MsgArea " . l:group
+  " Apply the new link, then repaint the row (Vim leaves an untouched row as is)
+  redraw
+  if mode()[0] !=# "c"
+    echo ""
+  endif
+endfunction
+
+augroup dotfiles_tabline
+  autocmd!
+  autocmd VimEnter,ModeChanged * call DotfilesMsgArea()
+  autocmd CursorMoved,CursorMovedI,TextChanged,TextChangedI,BufWritePost * redrawtabline
+augroup END
+
+if exists("##ModeChanged")
+  augroup dotfiles_statusline
+    autocmd!
+    autocmd ModeChanged * redrawtabline | redrawstatus
+  augroup END
+endif
+
 " ##############################################################################
 " Monokai colorscheme (inlined from crusoexia/vim-monokai, MIT license)
 " https://github.com/crusoexia/vim-monokai
@@ -590,3 +689,20 @@ highlight DiffAdd guibg=#151330 guifg=#8ce99a
 highlight DiffDelete guibg=#151330 guifg=#e34e1c
 highlight DiffChange guibg=#151330 guifg=#ffc180
 highlight DiffText guibg=#1c1a37 guifg=#ffc180 gui=bold
+
+" Statusline mode pills and segments
+highlight StlNormal guibg=#00a0e4 guifg=#0e0c29 gui=bold
+highlight StlInsert guibg=#00f968 guifg=#0e0c29 gui=bold
+highlight StlVisual guibg=#E373CE guifg=#0e0c29 gui=bold
+highlight StlReplace guibg=#FF3F4F guifg=#0e0c29 gui=bold
+highlight StlCommand guibg=#9d92f2 guifg=#0e0c29 gui=bold
+highlight StlFile guibg=#1c1a37 guifg=#ffffff gui=bold
+highlight StlFlags guibg=#1c1a37 guifg=#FFD945 gui=bold
+highlight StlMeta guibg=#1c1a37 guifg=#9fb6c6
+
+" Subtle whitespace markers and split lines
+highlight SpecialKey guifg=#3a3858
+highlight Whitespace guifg=#3a3858
+highlight NonText guibg=#151330 guifg=#3a3858
+highlight! link WinSeparator VertSplit
+highlight! link MsgArea StlNormal

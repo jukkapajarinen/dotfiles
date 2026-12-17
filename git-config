@@ -13,6 +13,31 @@ required = true
 clean = git-lfs clean -- %f
 smudge = git-lfs smudge -- %f
 
+[color]
+ui = auto
+
+[diff]
+colorMoved = dimmed-zebra
+colorMovedWS = allow-indentation-change
+
+[column]
+ui = auto
+
+[branch]
+sort = -committerdate
+
+[color "decorate"]
+HEAD = cyan bold
+branch = green bold
+remoteBranch = red bold
+tag = yellow bold
+stash = magenta bold
+
+[alias]
+l = log --name-status --graph
+lg = log --graph --all --pretty=format:'%d %s (%an, %ar, %h)'
+ly = log --since=yesterday.midnight --pretty=format:'* %s' --reverse
+
 [pull]
 rebase = true
 
