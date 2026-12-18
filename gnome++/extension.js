@@ -1920,18 +1920,20 @@ function sortAppGrid() {
 // A gap of config.tileGap along each screen's edges, below the top bar too, on
 // workspaces in either mode: extra struts, the space the top bar reserves, so
 // the work area shrinks by the gap and tiled and half-snapped windows get it
-// at the screen's edges. A screen with a maximized window on a workspace has
-// no gap there, so the window fills the screen. Returns a function that undoes
-// it.
+// at the screen's edges. On a workspace in default mode, a screen with a
+// maximized window has no gap, so the window fills the screen; workspaces in
+// tiling mode always keep their outer gaps, maximized windows included.
+// Returns a function that undoes it.
 function setupScreenGaps() {
-    const isMaximizedOn = (workspace, monitor) => workspace.list_windows().some(window =>
-        window.get_monitor() === monitor && !window.minimized &&
-        window.maximized_horizontally && window.maximized_vertically);
+    const isGapless = (workspace, monitor) => !tiledWorkspaces.has(workspace) &&
+        workspace.list_windows().some(window =>
+            window.get_monitor() === monitor && !window.minimized &&
+            window.maximized_horizontally && window.maximized_vertically);
     const gapStruts = workspace => {
         const gap = config.tileGap;
         const struts = [];
         for (const monitor of Main.layoutManager.monitors) {
-            if (isMaximizedOn(workspace, monitor.index))
+            if (isGapless(workspace, monitor.index))
                 continue;
             const {x, y, width, height} = monitor;
             const top = gap + (monitor.index === Main.layoutManager.primaryIndex ? Main.layoutManager.panelBox.height : 0);
@@ -1959,7 +1961,7 @@ function setupScreenGaps() {
         const manager = global.workspace_manager;
         return Array.from({length: manager.n_workspaces}, (_value, i) => manager.get_workspace_by_index(i))
             .flatMap((ws, i) => Main.layoutManager.monitors
-                .filter(monitor => isMaximizedOn(ws, monitor.index)).map(monitor => `${i}:${monitor.index}`))
+                .filter(monitor => isGapless(ws, monitor.index)).map(monitor => `${i}:${monitor.index}`))
             .join(' ');
     };
     let last = gapless();
@@ -1990,9 +1992,13 @@ function setupScreenGaps() {
         'workspace-removed', check,
         'workspaces-reordered', check,
         tracker);
+    // Switching a workspace's mode changes whether its maximized windows
+    // keep the gap.
+    tilingListeners.add(check);
     Main.layoutManager._queueUpdateRegions();
 
     return () => {
+        tilingListeners.delete(check);
         global.display.disconnectObject(tracker);
         global.workspace_manager.disconnectObject(tracker);
         global.get_window_actors().forEach(actor => actor.meta_window.disconnectObject(tracker));

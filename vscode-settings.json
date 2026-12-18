@@ -922,5 +922,6 @@
     "widget.shadow": "#00000044"
   },
   "claudeCode.hideOnboarding": true,
-  "workbench.colorTheme": "Visual Studio Dark"
+  "workbench.colorTheme": "Visual Studio Dark",
+  "terminal.integrated.initialHint": false
 }
