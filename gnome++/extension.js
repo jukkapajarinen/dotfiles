@@ -531,7 +531,10 @@ class Tiler {
             return;
 
         for (const window of state.windows) {
-            if (window === focused || window.get_monitor() !== focused.get_monitor())
+            // A closing window can still be listed after losing its actor, and
+            // unmaximizing it then crashes Mutter.
+            if (window === focused || !window.get_compositor_private() ||
+                window.get_monitor() !== focused.get_monitor())
                 continue;
             if (window.is_fullscreen())
                 window.unmake_fullscreen();
@@ -763,7 +766,8 @@ class Tiler {
 
         this._plan(state, workspace);
         for (const [window, rect] of [...state.rects]) {
-            if (window === resizing)
+            // Without an actor it is closing, see _onFocus.
+            if (window === resizing || !window.get_compositor_private())
                 continue;
             // Half-screen edge tiling counts as maximized vertically.
             if (window.maximized_horizontally || window.maximized_vertically)

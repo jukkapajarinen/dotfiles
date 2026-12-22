@@ -73,6 +73,7 @@ source "/usr/share/bash-completion/bash_completion" &> /dev/null;
 source "$NVM_DIR/nvm.sh" &> /dev/null;
 source "$HOME/google-cloud-sdk/path.bash.inc" &> /dev/null;
 source "$HOME/google-cloud-sdk/completion.bash.inc" &> /dev/null;
+source '/home/jukka/.openclaw/completions/openclaw.bash' &> /dev/null;
 
 # ##############################################################################
 # Bash Prompt
