@@ -157,8 +157,8 @@
     background-color: rgba(255, 255, 255, 0.17);
 }
 
-/* Overview workspace thumbnails: GNOME draws no wallpaper in them, only
-   Yaru's solid grey. Make it a see-through tint so the blur shows through. */
+/* Overview workspace thumbnails: the extension draws the wallpaper in them;
+   this see-through tint, in place of Yaru's solid grey, shows only until it loads. */
 .workspace-thumbnails .workspace-thumbnail {
     background-color: rgba(255, 255, 255, 0.08);
 }

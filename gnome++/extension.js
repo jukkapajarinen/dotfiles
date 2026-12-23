@@ -28,6 +28,7 @@ const EndSessionDialog = Extension ? await import('resource:///org/gnome/shell/u
 const OsdWindow = Extension ? await import('resource:///org/gnome/shell/ui/osdWindow.js') : null;
 const SwitcherPopup = Extension ? await import('resource:///org/gnome/shell/ui/switcherPopup.js') : null;
 const Graphene = Extension ? (await import('gi://Graphene')).default : null;
+const WorkspaceThumbnail = Extension ? await import('resource:///org/gnome/shell/ui/workspaceThumbnail.js') : null;
 const WorkspaceSwitcherPopup = Extension ? await import('resource:///org/gnome/shell/ui/workspaceSwitcherPopup.js') : null;
 const BarLevel = Extension ? await import('resource:///org/gnome/shell/ui/barLevel.js') : null;
 const QuickSettings = Extension ? await import('resource:///org/gnome/shell/ui/quickSettings.js') : null;
@@ -1587,6 +1588,29 @@ function createOverviewBackground() {
     return group;
 }
 
+// The overview's workspace thumbnails show the wallpaper behind their windows,
+// as the big workspace views do; GNOME draws only the theme's solid colour.
+// Thumbnails are made each time the overview opens, so new ones pick it up.
+// Returns a function that undoes it.
+function wallpaperInThumbnails() {
+    const proto = WorkspaceThumbnail.WorkspaceThumbnail.prototype;
+    const {_init: init} = proto;
+
+    proto._init = function (...args) {
+        init.apply(this, args);
+        // The window clones' parent: it sits at the monitor's position, so the
+        // wallpaper lines up with them, below them all.
+        const manager = new Background.BackgroundManager({container: this._contents, monitorIndex: this.monitorIndex});
+        // Its wallpaper starts dimmed to 0.5, and again after every change.
+        const undim = () => (manager.backgroundActor.content.brightness = 1);
+        manager.connect('changed', undim);
+        undim();
+        this.connect('destroy', () => manager.destroy());
+    };
+
+    return () => (proto._init = init);
+}
+
 // Fades out the corners of the actor it is on, rounding it to a radius. The
 // texture it draws is padded a little around the actor, so find the actor's
 // own pixels inside it first. The curve sits a pixel inside the radius, so the
@@ -2415,7 +2439,7 @@ export default class GnomePlusPlusExtension extends (Extension ?? Object) {
             }, blurPopups());
         }
 
-        undo.push(sortAppGrid(), showPinnedAppsInGrid(), preventAppFolders(), gradientBarLevels(), setupScreenGaps());
+        undo.push(wallpaperInThumbnails(), sortAppGrid(), showPinnedAppsInGrid(), preventAppFolders(), gradientBarLevels(), setupScreenGaps());
         if (config.fireworks)
             undo.push(setupFireworks(this.dir));
         if (config.edgeClick)
